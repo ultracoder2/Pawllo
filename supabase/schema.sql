@@ -255,3 +255,18 @@ insert into public.pets (name, species, breed, city, bio)
 select 'Waffle', 'dog', null, 'Trenton, NJ',
        'Pet #2 on Pawllo. Here for the treats and the playdates.'
 where not exists (select 1 from public.pets where name = 'Waffle');
+
+-- ---------------------------------------------------------------------------
+-- Table privileges for the API roles (RLS policies above still apply).
+-- Without these grants the anon key gets "permission denied for table".
+-- ---------------------------------------------------------------------------
+
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.pets, public.posts, public.likes,
+  public.comments, public.follows, public.missing_alerts
+  to anon, authenticated;
+grant insert, update, delete on public.profiles, public.pets, public.posts,
+  public.likes, public.comments, public.follows, public.missing_alerts
+  to authenticated;
+grant select, insert, update, delete on public.health_reminders to authenticated;
+grant insert on public.waitlist to anon, authenticated;
