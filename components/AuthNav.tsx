@@ -2,14 +2,20 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 // Header nav that knows whether you're logged in. Server-rendered pages
 // still enforce everything via RLS; this is just for showing the right
 // links (My pets / Log out vs Log in).
+//
+// Responsive: Feed / Alerts / My pets duplicate the mobile bottom nav, so
+// they carry .nav-desktop-only (hidden ≤720px in globals.css). Log in/out
+// and Reminders stay in the header on mobile — Reminders has no bottom-nav
+// slot, so the header is its discoverable home when logged in.
 export default function AuthNav() {
   const router = useRouter();
+  const pathname = usePathname();
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -33,29 +39,48 @@ export default function AuthNav() {
     router.refresh();
   }
 
+  function navLink(href: string, label: string, desktopOnly = false) {
+    const active = pathname === href;
+    const classes = [
+      desktopOnly ? "nav-desktop-only" : "",
+      active ? "active" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return (
+      <Link
+        href={href}
+        className={classes || undefined}
+        aria-current={active ? "page" : undefined}
+      >
+        {label}
+      </Link>
+    );
+  }
+
   if (loggedIn === null) {
     return (
       <nav>
-        <Link href="/feed">Feed</Link>
-        <Link href="/alerts">Alerts</Link>
+        {navLink("/feed", "Feed", true)}
+        {navLink("/alerts", "Alerts", true)}
       </nav>
     );
   }
 
   return (
     <nav>
-      <Link href="/feed">Feed</Link>
-      <Link href="/alerts">Alerts</Link>
+      {navLink("/feed", "Feed", true)}
+      {navLink("/alerts", "Alerts", true)}
       {loggedIn ? (
         <>
-          <Link href="/my-pets">My pets</Link>
-          <Link href="/reminders">Reminders</Link>
+          {navLink("/my-pets", "My pets", true)}
+          {navLink("/reminders", "Reminders")}
           <button type="button" className="nav-button" onClick={logOut}>
             Log out
           </button>
         </>
       ) : (
-        <Link href="/login">Log in</Link>
+        navLink("/login", "Log in")
       )}
     </nav>
   );
