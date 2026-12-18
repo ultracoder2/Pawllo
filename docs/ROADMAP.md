@@ -36,6 +36,12 @@ Status as of Dec 17, 2026 (launch day). Live: https://pawllo.vercel.app
       rollover, overdue/today/week/later grouping on `/reminders`,
       quick-add presets (rabies/DHPP yearly, flea & tick monthly).
       Daily-habit hook; fully private via RLS.
+- [x] **Delete pet** (Dec 17, 2026): owner-only danger zone on the pet
+      profile, typed-name confirmation, DB cascade removes posts /
+      likes / comments / follows / alerts / reminders, photos removed
+      best-effort from Storage, redirect to My Pets with confirmation.
+      Unowned seed pets cannot be deleted until claimed (RLS).
+      **115 tests passing.**
 
 ## In progress
 

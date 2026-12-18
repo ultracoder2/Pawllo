@@ -9,7 +9,15 @@ import PawMark from "@/components/PawMark";
 // /my-pets — your human profile + the pets you own, plus claim buttons
 // for any unowned seed pets (Truffle & Waffle until claimed).
 
-export default async function MyPetsPage() {
+export default async function MyPetsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string; photos?: string }>;
+}) {
+  const { deleted, photos } = await searchParams;
+  // Post-delete confirmation (DeletePetSection redirects here). Cap the
+  // name length — it's display text from the URL, nothing more.
+  const deletedName = deleted?.slice(0, 60) || null;
   const supabase = await createClient();
 
   if (!supabase) {
@@ -83,6 +91,18 @@ export default async function MyPetsPage() {
   return (
     <>
       <h1>My pets</h1>
+
+      {deletedName && (
+        <section className="card notice-banner" role="status">
+          <p>
+            <strong>{deletedName}</strong> has been deleted from Pawllo,
+            along with their posts, followers, alerts, reminders, and
+            photos.
+            {photos === "failed" &&
+              " Some photo files couldn't be removed from storage."}
+          </p>
+        </section>
+      )}
 
       {unowned.length > 0 && (
         <section className="card">

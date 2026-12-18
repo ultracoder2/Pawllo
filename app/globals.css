@@ -927,3 +927,103 @@ code {
   .card { padding: 2rem; }
   .post-card { padding: 1.4rem 1.4rem 1.6rem; }
 }
+
+/* --- Delete pet (danger zone) ------------------------------------------ */
+
+:root {
+  --danger: #b3261e;
+  --danger-dark: #8c1d18;
+  --danger-soft: #fdecea;
+}
+
+.danger-zone {
+  border-color: #f3c6c0;
+  background: linear-gradient(0deg, var(--danger-soft), var(--danger-soft)), var(--surface);
+}
+
+.danger-zone h2 {
+  color: var(--danger-dark);
+}
+
+.button-danger,
+.button-danger-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.9rem 1.8rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.button-danger {
+  border: 1px solid var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.button-danger:hover:not(:disabled) {
+  background: var(--danger-dark);
+  border-color: var(--danger-dark);
+}
+
+.button-danger:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.button-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button-danger-ghost {
+  min-height: 48px;
+  padding: 0.85rem 1.6rem;
+  border: 1px solid var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+
+.button-danger-ghost:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.delete-pet-list {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.3rem;
+}
+
+.delete-pet-form input:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.16);
+}
+
+.delete-pet-error {
+  color: var(--danger-dark);
+  font-weight: 600;
+}
+
+.delete-pet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.notice-banner {
+  border-color: var(--forest);
+  background: var(--forest-soft);
+}
+
+@media (max-width: 720px) {
+  .danger-zone .button-danger-ghost,
+  .delete-pet-actions .button-danger,
+  .delete-pet-actions .button-ghost {
+    width: 100%;
+  }
+}

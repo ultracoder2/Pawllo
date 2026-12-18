@@ -11,6 +11,7 @@ import PawMark from "@/components/PawMark";
 import StickerBadge from "@/components/StickerBadge";
 import FollowButton from "@/components/FollowButton";
 import PostCard from "@/components/PostCard";
+import DeletePetSection from "@/components/DeletePetSection";
 import { canFollowPet, formatCount } from "@/lib/social";
 import { fetchPostSocial } from "@/lib/social-queries";
 
@@ -206,6 +207,15 @@ export default async function PetPage({
             comments={social.commentsByPost[post.id] ?? []}
           />
         ))
+      )}
+
+      {isOwner && user && (
+        <DeletePetSection
+          petId={p.id}
+          petName={p.name}
+          ownerId={user.id}
+          photoUrl={p.photo_url}
+        />
       )}
     </>
   );
