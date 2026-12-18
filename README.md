@@ -150,3 +150,11 @@ first, not "everywhere").
 While building: **waitlist signups** (and the owner-vs-fan split — it tells
 you which wedge people want). After launch: **weekly active users in one
 town**. Everything else is vanity.
+
+## Docs
+
+- [docs/OVERVIEW.md](docs/OVERVIEW.md) — what Pawllo is, wedges, name/domain status
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — stack, Supabase, deployment, location approach
+- [docs/DECISIONS.md](docs/DECISIONS.md) — dated decision log
+- [docs/ROADMAP.md](docs/ROADMAP.md) — done / in progress / next
+- [docs/RUNBOOK.md](docs/RUNBOOK.md) — run locally, deploys, schema SQL, common errors, security

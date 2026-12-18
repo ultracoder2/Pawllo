@@ -1,0 +1,97 @@
+# Pawllo — Decision Log
+
+Format: date, decision, why, alternatives rejected.
+
+---
+
+## 2026-12-17 — Name: Pawllo
+
+- **Why:** Descriptive names (Petgram, Pawgram, PawChat, PawBook, PetBook,
+  PetChat, PawCircle, and most paw-compounds) are all taken by existing
+  pet apps, and descriptive names can't be owned/trademarked well. A
+  coined name (Spotify/Rover/Chewy pattern) is ownable.
+- **Rejected:** Petgram and other descriptive names; Petit (a Spanish
+  company already runs almost this exact concept); other clean candidates
+  (Trufflr, Booplo, Barklo, Purrlo, Furllo, Snorfl, Wafflr).
+
+## 2026-12-17 — Domain: pawllo.app (not yet registered)
+
+- **Why:** pawllo.com is registered (since 2023, through 2029). pawllo.app
+  was available at IONOS for ~$12 first year (~$25/yr regular + tax, free
+  SSL) when checked Dec 17, 2026. Arun will register it later himself.
+  Trademark still unverified.
+- **Rejected:** getpawllo.com / trypawllo.com / joinpawllo.com (looked
+  unregistered, but .app reads cleaner for an app).
+
+## 2026-12-17 — Stack: Next.js + Supabase
+
+- **Why:** One language (TypeScript) across web, API, and the future
+  React Native app. Supabase gives hosted auth + Postgres + storage + RLS
+  on a free tier, Firebase-like but open Postgres. Fastest path for a
+  solo builder.
+- **Rejected:** Spring Boot backend (splits languages, more ops; only
+  worth it if career skill-building were the goal).
+
+## 2026-12-17 — PWA/website first, React Native later
+
+- **Why:** App stores require paid developer registration (Apple $99/yr,
+  Google Play $25) and identity verification, and Apple rejects website
+  wrappers. A PWA ships today, installs on phones, and supports push
+  (Android; iOS 16.4+ installed). React Native comes later for both
+  stores, reusing the same backend.
+- **Rejected:** Native-first; store submission before the product proves
+  itself.
+
+## 2026-12-17 — Build-first hybrid (build + waitlist page)
+
+- **Why:** Arun prefers building over validation outreach (no talking to
+  people / posting on Facebook for now) and said H1B is not an issue.
+  Compromise: build the product while the live site collects waitlist
+  signups as the safety-net signal.
+- **Rejected:** Validate-first (2–3 weeks of owner chats, shelter outreach,
+  Facebook groups before building). A validation kit exists if revisited.
+
+## 2026-12-17 — Design: hybrid theme
+
+- **Decision:** Warm & Cozy base (cream background, deep teal + coral,
+  subtle paw-print pattern, rounded cards, Baloo 2 + Nunito) plus
+  Playful Pop sticker badges used sparingly ("Pet #1 · Truffle",
+  "LIVE playdates", "MISSING"/"REUNITED").
+- **Why:** Warmth and trust for pet owners, with enough energy to not feel
+  like a template. Chosen from a Figma-style board of three themes
+  (artifact `pawllo-design-options`).
+- **Rejected:** Clean Premium (off-white/forest/serif — picked first, then
+  changed same evening); pure Playful Pop (bold gradient everywhere).
+
+## 2026-12-17 — TDD required
+
+- **Decision:** Tests first, red → green, for all Pawllo development.
+  Vitest + Testing Library; `npm test` must pass before any push.
+- **Why:** Arun's explicit requirement. Pure logic (validation, storage
+  paths, distance math, status transitions) is extracted into `lib/` and
+  unit-tested; key UI gets component smoke tests.
+
+## 2026-12-17 — Founding pets kept
+
+- **Decision:** Truffle and Waffle stay as pets #1 and #2 with the
+  founding-pets story on the site.
+- **Why:** The app doesn't launch empty, early visitors see something
+  real, and "our first two users are my own dogs" is a good pitch story.
+  Branding choice, not a technical requirement — reversible anytime.
+
+## 2026-12-17 — Next feature: missing-pet alerts
+
+- **Why:** It's wedge #1 and the reason Pawllo exists beyond "Instagram
+  for pets." Tables already exist; mostly UI + logic.
+- **Deferred:** Likes/comments/follows (next), health reminders, push
+  notifications, live playdate calls (money wedge, heaviest build),
+  payments/toy gifting, marketplace/vets (only at scale).
+
+## 2026-12-17 — Free location stack, no Google APIs
+
+- **Decision:** City text + browser Geolocation + haversine distance +
+  OpenStreetMap Nominatim. Approximate-area privacy (~1 km rounding).
+- **Why:** Google Maps/Places needs an API key + billing and charges per
+  request; the free stack covers alerts at this stage.
+- **Rejected:** Google Maps/Places APIs (revisit only for address
+  autocomplete at scale).
