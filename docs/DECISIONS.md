@@ -126,3 +126,22 @@ Format: date, decision, why, alternatives rejected.
 - **Schema:** `health_reminders` extended with `due_at`, `recurrence`,
   `notes`, `completed_at`, `grooming` type (idempotent block at end of
   schema.sql; must run once in dashboard).
+
+## 2026-12-17 — Login: Continue with Google + email magic link
+
+- **Decision:** "Continue with Google" is the primary login (one tap,
+  white button per Google branding), email magic link stays as fallback
+  below an "or" divider. Both land on `/auth/callback`; first Google
+  login seeds `profiles.display_name` from user_metadata
+  (`full_name`/`name`), and `ignoreDuplicates` means later logins never
+  overwrite user edits. Until the Google provider is enabled in
+  Supabase, the button shows "Google sign-in isn't switched on yet —
+  use the email link below" instead of the raw provider error.
+- **Why:** Magic link alone is friction (leave app → open email → tap
+  link). Google is one tap for most users; magic link covers everyone
+  without a Google account. Still no passwords to manage.
+- **Setup:** One-time, owner-only — Google Cloud OAuth client +
+  Supabase Auth → Providers → Google (steps in RUNBOOK.md). The client
+  secret lives only in Supabase, never in the repo.
+- **Rejected:** Google-only (excludes non-Google users); email/password
+  (password storage/reset burden for no benefit).

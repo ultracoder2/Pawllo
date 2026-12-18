@@ -41,6 +41,35 @@ https://pawllo.vercel.app. Env vars are set in Vercel project settings
 Muse pushes via snapshot commits (no local git remote workflow);
 sync record: `~/workspace/pawllo.muse-github-snapshot-sync.json`.
 
+## Google sign-in setup (one-time, owner only)
+
+The "Continue with Google" button is in the code, but Google OAuth
+needs a client ID/secret that only the account owner can create.
+Until this is done the button shows "Google sign-in isn't switched
+on yet — use the email link below" (magic link keeps working).
+
+1. **Google Cloud Console** (console.cloud.google.com) → create/select
+   a project → **APIs & Services → OAuth consent screen**: External,
+   app name "Pawllo", support email, save (scopes: email/profile are
+   enough; no verification needed for basic scopes).
+2. **APIs & Services → Credentials → Create credentials → OAuth
+   client ID** → type **Web application**, name "Pawllo".
+   - Authorized JavaScript origins: `https://pawllo.vercel.app`
+     (and `http://localhost:3000` for local dev).
+   - Authorized redirect URI (exact):
+     `https://wdtsqfkwuiuzqvaitrjb.supabase.co/auth/v1/callback`
+3. Copy the **Client ID** and **Client secret**.
+4. **Supabase dashboard** → project Pawllo → **Authentication →
+   Providers → Google**: enable it, paste Client ID + Client secret,
+   save. **Never commit the secret** — it lives only in Supabase.
+5. Confirm **Authentication → URL Configuration** still has Site URL
+   `https://pawllo.vercel.app` and redirect URLs
+   `https://pawllo.vercel.app/auth/callback` +
+   `http://localhost:3000/auth/callback` (the app passes
+   `redirectTo=<origin>/auth/callback?next=/my-pets`).
+6. Test: pawllo.vercel.app/login → Continue with Google → lands on
+   /my-pets; first login seeds display name from the Google account.
+
 ## Running schema SQL
 
 1. supabase.com → Continue with GitHub (ultracoder2) → project **Pawllo**.
@@ -56,6 +85,8 @@ sync record: `~/workspace/pawllo.muse-github-snapshot-sync.json`.
 |---|---|---|
 | `permission denied for table pets` (42501) | Tables + RLS exist but API roles lack table privileges | Run the GRANT statements at the end of `supabase/schema.sql` |
 | Magic-link login loops / redirects to wrong place / "redirect URL not allowed" | Supabase Auth URL config doesn't match origin | Authentication → URL Configuration: Site URL `https://pawllo.vercel.app`, redirect URLs `https://pawllo.vercel.app/auth/callback` and `http://localhost:3000/auth/callback` |
+| "Google sign-in isn't switched on yet" on /login | Google provider not enabled in Supabase (or client ID/secret missing) | Do the one-time Google sign-in setup above; magic link works meanwhile |
+| Google returns `redirect_uri_mismatch` | Google Cloud OAuth client redirect URI doesn't match Supabase | Set Authorized redirect URI to exactly `https://wdtsqfkwuiuzqvaitrjb.supabase.co/auth/v1/callback` |
 | Photo upload fails, bucket not found | `pet-photos` storage bucket/policies not created | Run the storage block in `supabase/schema.sql` |
 | Claim Truffle/Waffle fails with RLS error | "pets claim unowned" policy missing | Run the claim-policy block in `supabase/schema.sql` |
 | Waitlist/feed shows "not connected" locally | `.env.local` missing or dev server not restarted | Create `.env.local` (above), restart `npm run dev` |

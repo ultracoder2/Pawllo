@@ -371,6 +371,61 @@ main {
   margin: 0 0 1.5rem;
 }
 
+/* Google sign-in: white button per Google branding guidelines. */
+button.google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.9rem 1.8rem;
+  border: 1px solid #dadce0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f1f1f;
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+button.google-button:hover {
+  background: #f8f9fa;
+  box-shadow: 0 1px 4px rgba(60, 64, 67, 0.25);
+}
+
+button.google-button:active {
+  transform: scale(0.99);
+}
+
+button.google-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.auth-card .form-note {
+  margin-top: 0.8rem;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.4rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+
 /* --- Forms ------------------------------------------------------------- */
 
 .waitlist-form {
