@@ -344,3 +344,15 @@ create policy "pet-photos own folder delete" on storage.objects
     bucket_id = 'pet-photos'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- ---------------------------------------------------------------------------
+-- Missing-pet alert contact info (added with missing-pet alerts)
+-- ⚠️ RUN THIS BLOCK ONCE in the Supabase dashboard (SQL Editor -> Run).
+-- Reporting a pet missing will fail until these columns exist.
+-- Safe to re-run.
+-- ---------------------------------------------------------------------------
+
+alter table public.missing_alerts
+  add column if not exists contact_phone text,
+  add column if not exists contact_email text,
+  add column if not exists resolved_at timestamptz;

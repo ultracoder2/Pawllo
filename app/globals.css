@@ -694,3 +694,33 @@ code {
   top: -0.8rem;
   right: 1.1rem;
 }
+
+/* Missing-pet alerts: cards, search, contact reveal, owner actions */
+.alert-search { display: block; font-weight: 700; margin: 1rem 0; }
+.alert-search input {
+  display: block; width: 100%; margin-top: 0.35rem; padding: 0.7rem 1rem;
+  border: 1.5px solid var(--border, #f0e2cb); border-radius: 999px;
+  background: #fff; font: inherit;
+}
+.alert-card-head { display: flex; gap: 1rem; align-items: flex-start; }
+.alert-photo {
+  width: 96px; height: 96px; object-fit: cover; border-radius: 18px;
+  flex: none; border: 3px solid #fff; box-shadow: 0 4px 14px -6px rgba(51,48,42,.35);
+}
+.alert-photo-placeholder {
+  display: grid; place-items: center; background: #fff3df; color: var(--accent);
+}
+.alert-card-title h2 { margin-top: 0.45rem; }
+.alert-card-title h2 a { color: inherit; text-decoration: none; }
+.alert-meta { margin: 0.15rem 0; font-weight: 700; color: var(--forest, #0f5e5c); }
+.alert-found { border-left-color: var(--forest, #0f5e5c); }
+.alert-contact, .alert-owner-actions {
+  display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.8rem;
+}
+.reunited-heading { margin-top: 2rem; }
+.report-missing summary {
+  cursor: pointer; font-family: var(--font-display); font-weight: 700;
+  font-size: 1.15rem; color: var(--accent);
+}
+.alert-form { margin-top: 1rem; }
+.alert-location { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin: 0.6rem 0 1rem; }

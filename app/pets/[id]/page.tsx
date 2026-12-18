@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ClaimPetButton from "@/components/ClaimPetButton";
 import NewPostForm from "@/components/NewPostForm";
-import type { Pet, Post } from "@/lib/types";
+import type { AlertWithPet, Pet, Post } from "@/lib/types";
+import ReportMissingForm from "@/components/ReportMissingForm";
+import AlertCard from "@/components/AlertCard";
 import PawMark from "@/components/PawMark";
 import StickerBadge from "@/components/StickerBadge";
 
@@ -12,7 +14,7 @@ import StickerBadge from "@/components/StickerBadge";
 // seed pet (Truffle / Waffle).
 //
 // TODO (V1, next): follow button, owner edit form, health reminders
-// (owner-only, RLS enforces), "report missing" button.
+// (owner-only, RLS enforces).
 
 export default async function PetPage({
   params,
@@ -51,6 +53,18 @@ export default async function PetPage({
     .eq("pet_id", id)
     .order("created_at", { ascending: false });
   const posts = (postsData ?? []) as Post[];
+
+  const { data: activeAlertData } = await supabase
+    .from("missing_alerts")
+    .select("*")
+    .eq("pet_id", id)
+    .eq("status", "active")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const activeAlert = activeAlertData
+    ? ({ ...activeAlertData, pet: p } as unknown as AlertWithPet)
+    : null;
 
   return (
     <>
@@ -96,6 +110,21 @@ export default async function PetPage({
         )}
         </div>
       </div>
+
+      {activeAlert && (
+        <AlertCard alert={activeAlert} isOwner={isOwner} />
+      )}
+
+      {isOwner && !activeAlert && (
+        <details className="card report-missing">
+          <summary>Report {p.name} missing</summary>
+          <ReportMissingForm
+            petId={p.id}
+            petName={p.name}
+            defaultCity={p.city ?? ""}
+          />
+        </details>
+      )}
 
       {isOwner && (
         <div className="card">

@@ -1,15 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
-import type { MissingAlert } from "@/lib/types";
-import PawMark from "@/components/PawMark";
+import type { AlertWithPet } from "@/lib/types";
+import AlertsList from "@/components/AlertsList";
 
-// /alerts — active missing-pet alerts (V1 wedge #1).
+// /alerts — missing-pet alerts (V1 wedge #1). Active alerts newest
+// first with city search; found alerts under "Recently reunited".
+// Reporting happens from the pet's profile (owner-only; RLS enforces).
 //
-// TODO (V1):
-//  1. Filter by the viewer's city / radius instead of showing everything.
-//  2. "Report missing pet" form (owner-only; RLS already enforces it).
-//  3. Push notifications to nearby users via Web Push (see public/sw.js)
-//     or Supabase Realtime while the app is open.
-//  4. "I found this pet" contact flow + mark alert as found.
+// TODO (next): push notifications to nearby users via Web Push
+// (see public/sw.js) or Supabase Realtime while the app is open.
 
 export default async function AlertsPage() {
   const supabase = await createClient();
@@ -26,36 +24,31 @@ export default async function AlertsPage() {
     );
   }
 
-  const { data, error } = await supabase
-    .from("missing_alerts")
-    .select("*")
-    .eq("status", "active")
-    .order("created_at", { ascending: false })
-    .limit(50);
+  const [{ data, error }, { data: userData }] = await Promise.all([
+    supabase
+      .from("missing_alerts")
+      .select("*, pet:pets(*)")
+      .in("status", ["active", "found"])
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase.auth.getUser(),
+  ]);
 
-  const alerts = (data ?? []) as MissingAlert[];
+  const alerts = (data ?? []) as unknown as AlertWithPet[];
 
   return (
     <>
       <h1>Missing-pet alerts</h1>
-      {error && <p className="stub-note">Couldn&apos;t load alerts: {error.message}</p>}
-      {alerts.length === 0 && !error && (
-        <div className="card empty-state">
-          <PawMark size={40} />
-          <h2>Every pet is home</h2>
-          <p>No active missing-pet alerts right now.</p>
-        </div>
+      <p className="stub-note">
+        Spotted one of these pets? Tap “I spotted this pet” to contact the
+        owner. To report your own pet missing, open their profile.
+      </p>
+      {error && (
+        <p className="stub-note">Couldn&apos;t load alerts: {error.message}</p>
       )}
-      {alerts.map((alert) => (
-        <article className="card alert-card" key={alert.id}>
-          <h2>Missing in {alert.city}</h2>
-          {alert.description && <p>{alert.description}</p>}
-          <p className="stub-note">
-            Alert radius: {alert.radius_km} km · Reported{" "}
-            {new Date(alert.created_at).toLocaleString()}
-          </p>
-        </article>
-      ))}
+      {!error && (
+        <AlertsList alerts={alerts} currentUserId={userData.user?.id ?? null} />
+      )}
     </>
   );
 }

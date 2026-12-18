@@ -66,7 +66,15 @@ export interface MissingAlert {
   status: AlertStatus;
   description: string | null;
   last_seen_at: string | null;
+  contact_phone: string | null;
+  contact_email: string | null;
+  resolved_at: string | null;
   created_at: string;
+}
+
+// Alert row joined with its pet (alerts list / cards).
+export interface AlertWithPet extends MissingAlert {
+  pet: Pet | null;
 }
 
 export type ReminderType = "vaccine" | "medication" | "vet_visit" | "other";
