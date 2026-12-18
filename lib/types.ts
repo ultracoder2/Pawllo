@@ -53,6 +53,11 @@ export interface Follow {
   created_at: string;
 }
 
+// Comment row joined with its author's profile (byline display name).
+export interface CommentWithAuthor extends Comment {
+  author: Pick<Profile, "display_name"> | null;
+}
+
 export type AlertStatus = "active" | "found" | "closed";
 
 export interface MissingAlert {

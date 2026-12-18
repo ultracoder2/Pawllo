@@ -1,0 +1,176 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import {
+  buildCommentInsert,
+  commentAuthorName,
+  formatCount,
+  sortCommentsOldest,
+  validateComment,
+} from "@/lib/social";
+import type { CommentWithAuthor } from "@/lib/types";
+
+// Expandable comments thread for a post. Humans comment; byline is
+// the profile display name or "Pet parent" (never an email).
+
+export function CommentIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
+export default function CommentsSection({
+  postId,
+  userId,
+  initialComments,
+}: {
+  postId: string;
+  userId: string | null;
+  initialComments: CommentWithAuthor[];
+}) {
+  const [open, setOpen] = useState(false);
+  const [comments, setComments] = useState(() =>
+    sortCommentsOldest(initialComments)
+  );
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const count = comments.length;
+  const countLabel = `${formatCount(count)} comment${count === 1 ? "" : "s"}`;
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!userId || busy) return;
+    const validationError = validateComment(draft);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    const supabase = createClient();
+    if (!supabase) return;
+    setBusy(true);
+    setError(null);
+
+    const { data, error: insertError } = await supabase
+      .from("comments")
+      .insert(buildCommentInsert({ postId, authorId: userId, body: draft }))
+      .select("*, author:profiles(display_name)")
+      .single();
+
+    setBusy(false);
+    if (insertError || !data) {
+      setError(
+        `Couldn't post that comment${insertError ? `: ${insertError.message}` : "."}`
+      );
+      return;
+    }
+    setComments((prev) =>
+      sortCommentsOldest([...prev, data as CommentWithAuthor])
+    );
+    setDraft("");
+  }
+
+  async function remove(commentId: string) {
+    const supabase = createClient();
+    if (!supabase) return;
+    const previous = comments;
+    setComments((prev) => prev.filter((c) => c.id !== commentId)); // optimistic
+    const { error: deleteError } = await supabase
+      .from("comments")
+      .delete()
+      .eq("id", commentId);
+    if (deleteError) {
+      setComments(previous); // revert
+      setError("Couldn't delete that comment. Try again.");
+    }
+  }
+
+  return (
+    <div className="comments">
+      <button
+        type="button"
+        className="comments-toggle"
+        aria-expanded={open}
+        aria-label={`${countLabel} — ${open ? "hide" : "show"} comments`}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <CommentIcon />
+        <span>{countLabel}</span>
+      </button>
+
+      {open && (
+        <div className="comments-thread">
+          {comments.length === 0 ? (
+            <p className="stub-note">No comments yet. Say something nice.</p>
+          ) : (
+            <ul className="comment-list">
+              {comments.map((comment) => (
+                <li key={comment.id} className="comment">
+                  <div className="comment-head">
+                    <strong>
+                      {commentAuthorName(comment.author?.display_name)}
+                    </strong>
+                    <span className="comment-time">
+                      {new Date(comment.created_at).toLocaleString()}
+                    </span>
+                    {userId === comment.author_id && (
+                      <button
+                        type="button"
+                        className="comment-delete"
+                        aria-label="Delete comment"
+                        onClick={() => remove(comment.id)}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                  <p className="comment-body">{comment.body}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {userId ? (
+            <form className="comment-form" onSubmit={submit}>
+              <label htmlFor={`comment-${postId}`}>Add a comment</label>
+              <div className="comment-form-row">
+                <input
+                  id={`comment-${postId}`}
+                  type="text"
+                  value={draft}
+                  maxLength={1000}
+                  placeholder="Such a good pet…"
+                  onChange={(e) => setDraft(e.target.value)}
+                />
+                <button type="submit" className="primary" disabled={busy}>
+                  {busy ? "Posting…" : "Post"}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <p className="stub-note">
+              <Link href="/login">Log in to comment</Link> and join the
+              conversation.
+            </p>
+          )}
+          {error && <p className="form-note">{error}</p>}
+        </div>
+      )}
+    </div>
+  );
+}

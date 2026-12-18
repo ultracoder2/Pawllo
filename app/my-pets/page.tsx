@@ -47,8 +47,12 @@ export default async function MyPetsPage() {
   // have one yet.
   await ensureProfile(supabase, user);
 
-  const [{ data: profileData }, { data: petsData }, { data: unownedData }] =
-    await Promise.all([
+  const [
+    { data: profileData },
+    { data: petsData },
+    { data: unownedData },
+    { data: followingData },
+  ] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).single(),
       supabase
         .from("pets")
@@ -60,11 +64,21 @@ export default async function MyPetsPage() {
         .select("*")
         .is("owner_id", null)
         .order("created_at", { ascending: true }),
+      supabase
+        .from("follows")
+        .select("pet_id, pets(*)")
+        .eq("follower_id", user.id)
+        .order("created_at", { ascending: false }),
     ]);
 
   const profile = profileData as Profile | null;
   const pets = (petsData ?? []) as Pet[];
   const unowned = (unownedData ?? []) as Pet[];
+  const following = ((followingData ?? []) as unknown as {
+    pets: Pet | null;
+  }[])
+    .map((row) => row.pets)
+    .filter((pet): pet is Pet => !!pet);
 
   return (
     <>
@@ -130,6 +144,32 @@ export default async function MyPetsPage() {
           </p>
         </>
       )}
+
+      <section className="card">
+        <h2>Pets you follow</h2>
+        {following.length === 0 ? (
+          <p className="stub-note">
+            Not following any pets yet. Find one in the{" "}
+            <Link href="/feed">feed</Link> and tap Follow on their profile.
+          </p>
+        ) : (
+          following.map((pet) => (
+            <div className="pet-row" key={pet.id}>
+              <PetAvatar pet={pet} />
+              <div className="pet-row-main">
+                <Link href={`/pets/${pet.id}`}>
+                  <strong>{pet.name}</strong>
+                </Link>
+                <div className="stub-note">
+                  {[pet.breed, pet.species, pet.city]
+                    .filter(Boolean)
+                    .join(" \u00b7 ")}
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </section>
 
       <section className="card">
         <h2>Your profile</h2>

@@ -8,13 +8,17 @@ import ReportMissingForm from "@/components/ReportMissingForm";
 import AlertCard from "@/components/AlertCard";
 import PawMark from "@/components/PawMark";
 import StickerBadge from "@/components/StickerBadge";
+import FollowButton from "@/components/FollowButton";
+import PostCard from "@/components/PostCard";
+import { canFollowPet, formatCount } from "@/lib/social";
+import { fetchPostSocial } from "@/lib/social-queries";
 
 // /pets/[id] — a pet's public profile page. Owner sees the post form;
 // a logged-in visitor sees a claim button if the pet is an unowned
 // seed pet (Truffle / Waffle).
 //
-// TODO (V1, next): follow button, owner edit form, health reminders
-// (owner-only, RLS enforces).
+// Follow button + likes/comments are live. TODO: owner edit form,
+// health reminders (owner-only, RLS enforces).
 
 export default async function PetPage({
   params,
@@ -62,6 +66,23 @@ export default async function PetPage({
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
+  const [{ count: followerCount }, followRow, social] = await Promise.all([
+    supabase
+      .from("follows")
+      .select("pet_id", { count: "exact", head: true })
+      .eq("pet_id", id),
+    user
+      ? supabase
+          .from("follows")
+          .select("pet_id")
+          .eq("pet_id", id)
+          .eq("follower_id", user.id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    fetchPostSocial(supabase, posts.map((post) => post.id), user?.id ?? null),
+  ]);
+  const isFollowing = !!followRow.data;
+
   const activeAlert = activeAlertData
     ? ({ ...activeAlertData, pet: p } as unknown as AlertWithPet)
     : null;
@@ -89,6 +110,22 @@ export default async function PetPage({
         {p.microchip_id && (
           <p className="microchip-note">
             <PawMark size={14} /> Microchip: {p.microchip_id}
+          </p>
+        )}
+
+        {canFollowPet({ userId: user?.id ?? null, ownerId: p.owner_id }) ||
+        !user ? (
+          <FollowButton
+            petId={p.id}
+            petName={p.name}
+            userId={user?.id ?? null}
+            initialFollowing={isFollowing}
+            initialCount={followerCount ?? 0}
+          />
+        ) : (
+          <p className="follower-count">
+            {formatCount(followerCount ?? 0)} follower
+            {(followerCount ?? 0) === 1 ? "" : "s"}
           </p>
         )}
 
@@ -138,18 +175,21 @@ export default async function PetPage({
         </p>
       ) : (
         posts.map((post) => (
-          <article className="card post-card" key={post.id}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={post.image_url}
-              alt={post.caption ?? `${p.name} photo`}
-              className="post-photo"
-            />
-            {post.caption && <p className="post-caption">{post.caption}</p>}
-            <p className="stub-note">
-              {new Date(post.created_at).toLocaleString()}
-            </p>
-          </article>
+          <PostCard
+            key={post.id}
+            post={post}
+            pet={p}
+            showHeader={false}
+            userId={user?.id ?? null}
+            social={
+              social.summary[post.id] ?? {
+                likeCount: 0,
+                likedByViewer: false,
+                commentCount: 0,
+              }
+            }
+            comments={social.commentsByPost[post.id] ?? []}
+          />
         ))
       )}
     </>

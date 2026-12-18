@@ -356,3 +356,13 @@ alter table public.missing_alerts
   add column if not exists contact_phone text,
   add column if not exists contact_email text,
   add column if not exists resolved_at timestamptz;
+
+-- ---------------------------------------------------------------------------
+-- Social indexes (added with likes/comments/follows)
+-- Tables/RLS/grants for likes, comments, follows already existed in the
+-- original schema — no new tables needed. These indexes just keep
+-- like/follower counts fast. Safe to re-run.
+-- ---------------------------------------------------------------------------
+
+create index if not exists likes_post_idx on public.likes (post_id);
+create index if not exists follows_follower_idx on public.follows (follower_id);

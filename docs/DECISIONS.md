@@ -95,3 +95,16 @@ Format: date, decision, why, alternatives rejected.
   request; the free stack covers alerts at this stage.
 - **Rejected:** Google Maps/Places APIs (revisit only for address
   autocomplete at scale).
+
+## 2026-12-17 — Social model: humans like/comment/follow, pets receive
+
+- **Decision:** Likes are user → post, comments are user → post (byline =
+  profile display name, fallback "Pet parent", never an email), follows
+  are user → pet. No pet-to-pet actions. Owners can't follow their own
+  pet. Counts are aggregated from real rows, no denormalized counters.
+- **Why:** The human holds the phone; pets are the stars being followed.
+  Matches the original schema (`likes.user_id`, `comments.author_id`,
+  `follows.follower_id` → `pet_id`), so no migration was needed beyond
+  two count indexes. Row-aggregated counts can't drift.
+- **Rejected:** Pet-to-pet follows/likes (cute, but the actor is always
+  a human); denormalized like/follower counters (drift risk, premature).

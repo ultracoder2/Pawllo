@@ -2,11 +2,13 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Pet, Post } from "@/lib/types";
 import PawMark from "@/components/PawMark";
+import PostCard from "@/components/PostCard";
+import { fetchPostSocial } from "@/lib/social-queries";
 
 // /feed — the pet photo feed (V1 core).
 //
-// TODO (V1, next): like + comment buttons (tables exist), pagination
-// (cursor on created_at) once there are real posts.
+// Likes + comments are live. TODO: pagination (cursor on created_at)
+// once there are real posts.
 
 type FeedPost = Post & {
   pets: Pick<Pet, "id" | "name" | "photo_url" | "breed" | "city"> | null;
@@ -38,6 +40,11 @@ export default async function FeedPage() {
     .limit(30);
 
   const posts = (data ?? []) as FeedPost[];
+  const social = await fetchPostSocial(
+    supabase,
+    posts.map((p) => p.id),
+    user?.id ?? null
+  );
 
   return (
     <>
@@ -73,47 +80,21 @@ export default async function FeedPage() {
         </div>
       )}
       {posts.map((post) => (
-        <article className="card post-card" key={post.id}>
-          {post.pets && (
-            <div className="post-header">
-              {post.pets.photo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={post.pets.photo_url}
-                  alt={post.pets.name}
-                  className="pet-avatar pet-avatar-small"
-                />
-              ) : (
-                <div
-                  className="pet-avatar pet-avatar-small pet-avatar-placeholder"
-                  aria-hidden="true"
-                >
-                  <PawMark size={20} />
-                </div>
-              )}
-              <div>
-                <Link href={`/pets/${post.pets.id}`}>
-                  <strong>{post.pets.name}</strong>
-                </Link>
-                <div className="stub-note">
-                  {[post.pets.breed, post.pets.city]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </div>
-              </div>
-            </div>
-          )}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={post.image_url}
-            alt={post.caption ?? "Pet photo"}
-            className="post-photo"
-          />
-          {post.caption && <p className="post-caption">{post.caption}</p>}
-          <p className="post-time">
-            {new Date(post.created_at).toLocaleString()}
-          </p>
-        </article>
+        <PostCard
+          key={post.id}
+          post={post}
+          pet={post.pets}
+          showHeader
+          userId={user?.id ?? null}
+          social={
+            social.summary[post.id] ?? {
+              likeCount: 0,
+              likedByViewer: false,
+              commentCount: 0,
+            }
+          }
+          comments={social.commentsByPost[post.id] ?? []}
+        />
       ))}
     </>
   );

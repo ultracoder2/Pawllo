@@ -26,7 +26,11 @@ Status as of Dec 17, 2026 (launch day). Live: https://pawllo.vercel.app
       from pet profile, alerts page with city filter + distance sort,
       "I spotted this pet" contact reveal, mark-as-found / reunited
       section. Location: free stack, no Google APIs (see
-      ARCHITECTURE.md). **45 tests passing.**
+      ARCHITECTURE.md).
+- [x] **Likes, comments & follows** (Dec 17, 2026): heart likes with
+      optimistic toggle, expandable comment threads (delete own),
+      follow a pet + follower counts, "Pets you follow" on My Pets.
+      Humans act, pets receive (see DECISIONS.md). **69 tests passing.**
 
 ## In progress
 
@@ -34,16 +38,15 @@ Status as of Dec 17, 2026 (launch day). Live: https://pawllo.vercel.app
 
 ## Next (in order)
 
-1. **Likes, comments & follows** — makes the feed feel alive.
-2. **Health reminders** — vaccination/medication nudges; the daily-habit
+1. **Health reminders** — vaccination/medication nudges; the daily-habit
    hook. (`health_reminders` table already exists, fully private.)
-3. **Push notifications** — polish PWA install flow first; missing-pet
+2. **Push notifications** — polish PWA install flow first; missing-pet
    alerts nearby are the killer use case.
-4. **Live playdate calls** (wedge #2, money) — scheduled video calls for
+3. **Live playdate calls** (wedge #2, money) — scheduled video calls for
    non-owners; needs verified owners, scheduled windows, report/block
    from day one. Heaviest build; after basics prove out.
-5. **Payments + toy gifting** — paid calls and gifting margin.
-6. **Marketplace / vets / product reviews** — only at scale; commissions.
+4. **Payments + toy gifting** — paid calls and gifting margin.
+5. **Marketplace / vets / product reviews** — only at scale; commissions.
 
 ## Admin / launch checklist
 
