@@ -49,25 +49,42 @@ Two safety notes:
   at all — you read it in the dashboard.
 - **Never** put the `service_role` key in this app. It bypasses RLS.
 
-Optional, when you build photo upload: **Storage → New bucket** named
-`pet-photos`, set it public for reads.
+> **Already ran an older `schema.sql`?** Two blocks were added at the end
+> of the file with pet profile creation — the **"pets claim unowned"**
+> policy and the **"pet-photos" storage bucket + policies**. Run those two
+> blocks once in **SQL Editor** (or just re-run the whole file; it's
+> idempotent). Until the storage block runs, photo upload fails with a
+> clear "bucket doesn't exist" message in the app; until the claim policy
+> runs, claiming Truffle/Waffle is blocked. Everything else works without
+> them.
 
 ## Project layout
 
 ```
 app/                  Pages (Next.js App Router — folder = URL)
   page.tsx            /            landing page + waitlist form
-  feed/page.tsx       /feed        pet photo feed (stub, wired to posts table)
+  feed/page.tsx       /feed        pet photo feed (posts joined to pets)
   alerts/page.tsx     /alerts      active missing-pet alerts (stub)
-  pets/[id]/page.tsx  /pets/<id>   a pet's public profile (stub)
+  pets/new/page.tsx   /pets/new    create a pet profile + photo upload
+  pets/[id]/page.tsx  /pets/<id>   a pet's public profile; owner can post,
+                                   logged-in users can claim unowned pets
+  my-pets/page.tsx    /my-pets     your pets, claim Truffle/Waffle,
+                                   edit your display name/city
   login/page.tsx      /login       magic-link login via Supabase Auth
+  auth/callback/route.ts          magic-link landing: session + profiles row
   layout.tsx          header/footer shell + PWA metadata
   globals.css         plain CSS, brand colors (green/orange/cream)
 components/
   WaitlistForm.tsx    email + "I have a pet / I just love pets" toggle
+  AuthNav.tsx         header nav that knows if you're logged in
+  ClaimPetButton.tsx  one-click claim for unowned seed pets
+  NewPostForm.tsx     "post as your pet" (photo + caption), owner-only
+  ProfileForm.tsx     edit your display name / city
   ServiceWorkerRegister.tsx   registers the PWA service worker (prod only)
 lib/
   types.ts            shared domain types — keep framework-free for React Native
+  profile.ts          ensureProfile(): create profiles row on first login
+  storage.ts          photo upload to the "pet-photos" bucket (+ friendly errors)
   supabase/client.ts  browser Supabase client (returns null if env unset)
   supabase/server.ts  server Supabase client (session from cookies, RLS-aware)
 public/
@@ -111,8 +128,13 @@ Nothing is deployed yet — that's your call, when the domain is registered.
 
 Build in this order; each step is usable on its own:
 
-1. **Profiles + feed** — auth onboarding (create profile, add your pet),
-   photo upload to Supabase Storage, post as your pet, like/comment/follow.
+1. **Profiles + feed** — ✅ mostly built: magic-link login with automatic
+   profile creation, add-your-pet form with photo upload to Supabase
+   Storage (`pet-photos` bucket), claim Truffle/Waffle, post as your pet,
+   feed showing pet name/photo. Still to do: like/comment/follow buttons,
+   owner edit-pet form.
+   ⚠️ One-time setup: run the claim-policy + storage blocks at the end of
+   `supabase/schema.sql` in the dashboard (see "Connect Supabase" above).
 2. **Missing-pet alerts + push** — report form, city/radius filtering,
    Web Push to nearby users, "found" flow.
 3. **Health reminders** — vaccine/med due dates per pet, reminder push.

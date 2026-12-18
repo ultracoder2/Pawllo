@@ -182,3 +182,111 @@ code {
   border-radius: 6px;
   font-size: 0.92em;
 }
+
+/* --- Pet profiles, posts, my-pets ------------------------------------- */
+
+.waitlist-form select,
+.waitlist-form textarea {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 1rem;
+  font: inherit;
+  background: #fff;
+}
+
+.waitlist-form input[type="file"] {
+  padding: 0.55rem 0.85rem;
+  background: var(--cream);
+}
+
+.button-link {
+  display: inline-block;
+  padding: 0.7rem 1.2rem;
+  border-radius: 10px;
+  background: var(--orange);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav-button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--green);
+  cursor: pointer;
+}
+
+.photo-preview,
+.post-photo {
+  width: 100%;
+  border-radius: 12px;
+  display: block;
+}
+
+.photo-preview {
+  max-height: 320px;
+  object-fit: cover;
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.post-header a {
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.pet-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.pet-row-main {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.pet-row-main a {
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 1.1rem;
+}
+
+.pet-row-main p {
+  margin: 0.25rem 0 0;
+}
+
+.pet-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.pet-avatar-small {
+  width: 44px;
+  height: 44px;
+}
+
+.pet-avatar-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  font-size: 1.8rem;
+}
+
+.pet-avatar-small.pet-avatar-placeholder {
+  font-size: 1.2rem;
+}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import AuthNav from "@/components/AuthNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,11 +27,7 @@ export default function RootLayout({
           <Link href="/" className="logo">
             🐾 Pawllo
           </Link>
-          <nav>
-            <Link href="/feed">Feed</Link>
-            <Link href="/alerts">Alerts</Link>
-            <Link href="/login">Log in</Link>
-          </nav>
+          <AuthNav />
         </header>
         <main>{children}</main>
         <footer className="site-footer">

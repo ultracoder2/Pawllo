@@ -270,3 +270,77 @@ grant insert, update, delete on public.profiles, public.pets, public.posts,
   to authenticated;
 grant select, insert, update, delete on public.health_reminders to authenticated;
 grant insert on public.waitlist to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Claim unowned seed pets (added with pet profile creation)
+-- ⚠️ RUN THIS BLOCK ONCE in the Supabase dashboard (SQL Editor -> Run) if
+-- your project was created before it existed. Safe to re-run.
+--
+-- Lets a logged-in user claim a pet whose owner_id is null (Truffle &
+-- Waffle) by setting owner_id to themselves. The USING clause only
+-- matches unowned pets and WITH CHECK only allows becoming the owner,
+-- so nobody can steal or reassign an owned pet through this policy.
+-- ---------------------------------------------------------------------------
+
+drop policy if exists "pets claim unowned" on public.pets;
+create policy "pets claim unowned" on public.pets
+  for update to authenticated
+  using (owner_id is null)
+  with check (owner_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- Photo storage: "pet-photos" bucket (added with pet profile creation)
+-- ⚠️ RUN THIS BLOCK ONCE in the Supabase dashboard (SQL Editor -> Run).
+-- Photo upload will fail with "bucket not found" until this has run.
+-- Safe to re-run.
+--
+-- Public read (pet photos are public, like the profiles). Writes only
+-- inside your own folder: uploads go to {user_id}/... and the policies
+-- check the first path segment against auth.uid().
+-- ---------------------------------------------------------------------------
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'pet-photos',
+  'pet-photos',
+  true,
+  10485760, -- 10 MB
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif']
+)
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "pet-photos public read" on storage.objects;
+create policy "pet-photos public read" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'pet-photos');
+
+drop policy if exists "pet-photos own folder insert" on storage.objects;
+create policy "pet-photos own folder insert" on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'pet-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "pet-photos own folder update" on storage.objects;
+create policy "pet-photos own folder update" on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'pet-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  )
+  with check (
+    bucket_id = 'pet-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "pet-photos own folder delete" on storage.objects;
+create policy "pet-photos own folder delete" on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'pet-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );

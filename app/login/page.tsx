@@ -1,21 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 // /login — magic-link login via Supabase Auth (no passwords to manage).
+// The link lands on /auth/callback, which exchanges the code for a
+// session, creates the profiles row, and redirects to /my-pets.
 //
-// TODO (V1):
-//  1. Add /auth/callback route handler to exchange the magic-link code
-//     for a session (supabase.auth.exchangeCodeForSession).
-//  2. After first login, create a profiles row + "add your pet" onboarding.
-//  3. Optionally add Google sign-in (Supabase dashboard -> Auth -> Providers).
+// TODO (V1, next): optionally add Google sign-in
+// (Supabase dashboard -> Auth -> Providers).
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<
     "idle" | "sending" | "sent" | "error" | "unconfigured"
   >("idle");
+
+  const [linkError, setLinkError] = useState(false);
+
+  useEffect(() => {
+    // /auth/callback redirects here with ?error=link if the magic link
+    // was expired or already used.
+    if (new URLSearchParams(window.location.search).has("error")) {
+      setLinkError(true);
+    }
+  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -27,7 +36,9 @@ export default function LoginPage() {
     setStatus("sending");
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
-      options: { emailRedirectTo: `${window.location.origin}/feed` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/my-pets`,
+      },
     });
     setStatus(error ? "error" : "sent");
   }
@@ -35,6 +46,12 @@ export default function LoginPage() {
   return (
     <div className="card">
       <h1>Log in</h1>
+      {linkError && status !== "sent" && (
+        <p className="form-note">
+          That login link didn&apos;t work — it may have expired or already
+          been used. Request a fresh one below.
+        </p>
+      )}
       {status === "sent" ? (
         <p>Check your email — we sent you a login link. 🐾</p>
       ) : (

@@ -1,14 +1,15 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import type { Post } from "@/lib/types";
+import type { Pet, Post } from "@/lib/types";
 
 // /feed — the pet photo feed (V1 core).
 //
-// TODO (V1):
-//  1. Join posts -> pets so each card shows the pet's name/photo/city.
-//  2. Like + comment buttons (likes/comments tables already exist).
-//  3. "Post as your pet" flow: upload image to Supabase Storage bucket
-//     "pet-photos", then insert a posts row.
-//  4. Pagination (cursor on created_at) once there are real posts.
+// TODO (V1, next): like + comment buttons (tables exist), pagination
+// (cursor on created_at) once there are real posts.
+
+type FeedPost = Post & {
+  pets: Pick<Pet, "id" | "name" | "photo_url" | "breed" | "city"> | null;
+};
 
 export default async function FeedPage() {
   const supabase = await createClient();
@@ -25,35 +26,91 @@ export default async function FeedPage() {
     );
   }
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   const { data, error } = await supabase
     .from("posts")
-    .select("*")
+    .select("*, pets(id, name, photo_url, breed, city)")
     .order("created_at", { ascending: false })
     .limit(30);
 
-  const posts = (data ?? []) as Post[];
+  const posts = (data ?? []) as FeedPost[];
 
   return (
     <>
       <h1>Feed</h1>
-      {error && <p className="stub-note">Couldn&apos;t load posts: {error.message}</p>}
+      {error && (
+        <p className="stub-note">Couldn&apos;t load posts: {error.message}</p>
+      )}
       {posts.length === 0 && !error && (
         <div className="card">
-          <p className="stub-note">
-            No posts yet. Truffle and Waffle are seeded as pets #1 and #2 —
-            their first posts go here once photo upload is wired up.
+          <h2>No posts yet 🐾</h2>
+          <p>
+            Truffle and Waffle are pets #1 and #2, but nobody has posted
+            yet. Be the first:
+          </p>
+          <p>
+            {user ? (
+              <>
+                <Link href="/pets/new" className="button-link">
+                  Add your pet
+                </Link>{" "}
+                <Link href="/my-pets">or post as a pet you own</Link>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="button-link">
+                  Log in
+                </Link>{" "}
+                then add your pet and make the first post.
+              </>
+            )}
           </p>
         </div>
       )}
       {posts.map((post) => (
         <article className="card" key={post.id}>
+          {post.pets && (
+            <div className="post-header">
+              {post.pets.photo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={post.pets.photo_url}
+                  alt={post.pets.name}
+                  className="pet-avatar pet-avatar-small"
+                />
+              ) : (
+                <div
+                  className="pet-avatar pet-avatar-small pet-avatar-placeholder"
+                  aria-hidden="true"
+                >
+                  🐾
+                </div>
+              )}
+              <div>
+                <Link href={`/pets/${post.pets.id}`}>
+                  <strong>{post.pets.name}</strong>
+                </Link>
+                <div className="stub-note">
+                  {[post.pets.breed, post.pets.city]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </div>
+              </div>
+            </div>
+          )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={post.image_url}
             alt={post.caption ?? "Pet photo"}
-            style={{ width: "100%", borderRadius: 12 }}
+            className="post-photo"
           />
           {post.caption && <p>{post.caption}</p>}
+          <p className="stub-note">
+            {new Date(post.created_at).toLocaleString()}
+          </p>
         </article>
       ))}
     </>

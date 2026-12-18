@@ -1,14 +1,16 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import ClaimPetButton from "@/components/ClaimPetButton";
+import NewPostForm from "@/components/NewPostForm";
 import type { Pet, Post } from "@/lib/types";
 
-// /pets/[id] — a pet's public profile page.
+// /pets/[id] — a pet's public profile page. Owner sees the post form;
+// a logged-in visitor sees a claim button if the pet is an unowned
+// seed pet (Truffle / Waffle).
 //
-// TODO (V1):
-//  1. Follow button (follows table exists; RLS lets users follow any pet).
-//  2. Owner-only edit form (name, breed, photo, microchip ID, city, bio).
-//  3. Health reminders section, visible only to the owner (RLS enforces).
-//  4. "Report missing" button for the owner -> creates a missing_alerts row.
+// TODO (V1, next): follow button, owner edit form, health reminders
+// (owner-only, RLS enforces), "report missing" button.
 
 export default async function PetPage({
   params,
@@ -30,14 +32,16 @@ export default async function PetPage({
     );
   }
 
-  const { data: pet } = await supabase
-    .from("pets")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const [{ data: pet }, { data: userData }] = await Promise.all([
+    supabase.from("pets").select("*").eq("id", id).single(),
+    supabase.auth.getUser(),
+  ]);
 
   if (!pet) notFound();
   const p = pet as Pet;
+  const user = userData.user;
+  const isOwner = !!user && p.owner_id === user.id;
+  const isUnowned = p.owner_id === null;
 
   const { data: postsData } = await supabase
     .from("posts")
@@ -49,6 +53,10 @@ export default async function PetPage({
   return (
     <>
       <div className="card">
+        {p.photo_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={p.photo_url} alt={p.name} className="post-photo" />
+        )}
         <h1>{p.name}</h1>
         <p className="stub-note">
           {[p.breed, p.species, p.city].filter(Boolean).join(" · ")}
@@ -57,10 +65,35 @@ export default async function PetPage({
         {p.microchip_id && (
           <p className="stub-note">Microchip: {p.microchip_id}</p>
         )}
+
+        {isUnowned && user && (
+          <>
+            <p>
+              {p.name} doesn&apos;t have an owner on Pawllo yet. Is this
+              your pet?
+            </p>
+            <ClaimPetButton petId={p.id} petName={p.name} />
+          </>
+        )}
+        {isUnowned && !user && (
+          <p>
+            {p.name} doesn&apos;t have an owner on Pawllo yet.{" "}
+            <Link href="/login">Log in</Link> to claim this pet if
+            they&apos;re yours.
+          </p>
+        )}
       </div>
 
+      {isOwner && (
+        <div className="card">
+          <NewPostForm petId={p.id} petName={p.name} />
+        </div>
+      )}
+
       {posts.length === 0 ? (
-        <p className="stub-note">No posts yet.</p>
+        <p className="stub-note">
+          No posts yet{isOwner ? " — make the first one above 🐾" : "."}
+        </p>
       ) : (
         posts.map((post) => (
           <article className="card" key={post.id}>
@@ -68,9 +101,12 @@ export default async function PetPage({
             <img
               src={post.image_url}
               alt={post.caption ?? `${p.name} photo`}
-              style={{ width: "100%", borderRadius: 12 }}
+              className="post-photo"
             />
             {post.caption && <p>{post.caption}</p>}
+            <p className="stub-note">
+              {new Date(post.created_at).toLocaleString()}
+            </p>
           </article>
         ))
       )}
