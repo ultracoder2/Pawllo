@@ -44,8 +44,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="card">
-      <h1>Log in</h1>
+    <div className="card auth-card">
+      <h1>Welcome back</h1>
+      <p className="auth-sub">Log in with a magic link — no password to remember.</p>
       {linkError && status !== "sent" && (
         <p className="form-note">
           That login link didn&apos;t work — it may have expired or already
@@ -53,7 +54,7 @@ export default function LoginPage() {
         </p>
       )}
       {status === "sent" ? (
-        <p>Check your email — we sent you a login link. 🐾</p>
+        <p>Check your email — we sent you a login link.</p>
       ) : (
         <form className="waitlist-form" onSubmit={onSubmit}>
           <label>

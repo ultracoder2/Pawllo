@@ -4,6 +4,7 @@ import { ensureProfile } from "@/lib/profile";
 import ProfileForm from "@/components/ProfileForm";
 import ClaimPetButton from "@/components/ClaimPetButton";
 import type { Pet, Profile } from "@/lib/types";
+import PawMark from "@/components/PawMark";
 
 // /my-pets — your human profile + the pets you own, plus claim buttons
 // for any unowned seed pets (Truffle & Waffle until claimed).
@@ -100,7 +101,7 @@ export default async function MyPetsPage() {
           <p>No pets on your account yet. Fix that:</p>
           <p>
             <Link href="/pets/new" className="button-link">
-              Add your pet 🐾
+              Add your pet
             </Link>
           </p>
         </div>
@@ -154,7 +155,7 @@ function PetAvatar({ pet }: { pet: Pet }) {
   }
   return (
     <div className="pet-avatar pet-avatar-placeholder" aria-hidden="true">
-      {pet.species === "cat" ? "🐱" : pet.species === "dog" ? "🐶" : "🐾"}
+      <PawMark size={30} />
     </div>
   );
 }

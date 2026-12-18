@@ -1,8 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Baloo_2, Nunito } from "next/font/google";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import AuthNav from "@/components/AuthNav";
+import MobileNav from "@/components/MobileNav";
+import PawMark from "@/components/PawMark";
 import "./globals.css";
+
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });
+const baloo = Baloo_2({ subsets: ["latin"], variable: "--font-baloo" });
 
 export const metadata: Metadata = {
   title: "Pawllo — the social network strictly for pets",
@@ -12,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1d6f4a",
+  themeColor: "#0f5e5c",
   width: "device-width",
   initialScale: 1,
 };
@@ -21,18 +27,21 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${nunito.variable} ${baloo.variable}`}>
       <body>
         <header className="site-header">
           <Link href="/" className="logo">
-            🐾 Pawllo
+            <PawMark size={24} />
+            Pawllo
           </Link>
           <AuthNav />
         </header>
         <main>{children}</main>
         <footer className="site-footer">
+          <PawMark size={15} />
           Pawllo · pawllo.app · Truffle &amp; Waffle approved
         </footer>
+        <MobileNav />
         <ServiceWorkerRegister />
       </body>
     </html>

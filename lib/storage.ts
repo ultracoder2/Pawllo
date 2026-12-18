@@ -20,9 +20,21 @@ export function validatePhoto(file: File): string | null {
 
 function extensionFor(file: File): string {
   const fromName = file.name.split(".").pop()?.toLowerCase();
-  if (fromName && /^[a-z0-9]{2,5}$/.test(fromName)) return fromName;
+  if (file.name.includes(".") && fromName && /^[a-z0-9]{2,5}$/.test(fromName))
+    return fromName;
   const fromType = file.type.split("/").pop()?.toLowerCase();
   return fromType === "jpeg" ? "jpg" : fromType || "jpg";
+}
+
+// Storage path for an upload: {user_id}/{kind}-{uuid}.{ext}. The first
+// folder must be the user id — storage policies enforce it.
+export function buildPhotoPath(
+  userId: string,
+  kind: "profile" | "post",
+  file: File,
+  uuid: string = crypto.randomUUID()
+): string {
+  return `${userId}/${kind}-${uuid}.${extensionFor(file)}`;
 }
 
 // Uploads and returns the public URL, or a human-readable error.
@@ -38,7 +50,7 @@ export async function uploadPetPhoto(
   const invalid = validatePhoto(file);
   if (invalid) return { url: null, error: invalid };
 
-  const path = `${userId}/${kind}-${crypto.randomUUID()}.${extensionFor(file)}`;
+  const path = buildPhotoPath(userId, kind, file);
   const { error } = await supabase.storage
     .from(PET_PHOTOS_BUCKET)
     .upload(path, file, { contentType: file.type, upsert: false });

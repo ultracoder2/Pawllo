@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ensureProfile } from "@/lib/profile";
 import { uploadPetPhoto, validatePhoto } from "@/lib/storage";
+import { buildPetInsert, validatePetForm } from "@/lib/validation";
 import type { Species } from "@/lib/types";
 
 // /pets/new — create a pet profile with a photo.
@@ -64,6 +65,11 @@ export default function NewPetPage() {
     e.preventDefault();
     const supabase = createClient();
     if (!supabase) return;
+    const invalid = validatePetForm({ name, species });
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
     setStatus("saving");
     setError(null);
 
@@ -103,16 +109,18 @@ export default function NewPetPage() {
 
     const { data: pet, error: insertError } = await supabase
       .from("pets")
-      .insert({
-        owner_id: user.id,
-        name: name.trim(),
-        species,
-        breed: breed.trim() || null,
-        city: city.trim() || null,
-        bio: bio.trim() || null,
-        microchip_id: microchipId.trim() || null,
-        photo_url: photoUrl,
-      })
+      .insert(
+        buildPetInsert({
+          ownerId: user.id,
+          name,
+          species,
+          breed,
+          city,
+          bio,
+          microchipId,
+          photoUrl,
+        })
+      )
       .select("id")
       .single();
 
@@ -165,7 +173,7 @@ export default function NewPetPage() {
 
   return (
     <div className="card">
-      <h1>Add your pet 🐾</h1>
+      <h1>Add your pet</h1>
       <form className="waitlist-form" onSubmit={onSubmit}>
         <label>
           Photo (optional, but highly recommended)

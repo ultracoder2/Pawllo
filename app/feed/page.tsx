@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Pet, Post } from "@/lib/types";
+import PawMark from "@/components/PawMark";
 
 // /feed — the pet photo feed (V1 core).
 //
@@ -45,8 +46,9 @@ export default async function FeedPage() {
         <p className="stub-note">Couldn&apos;t load posts: {error.message}</p>
       )}
       {posts.length === 0 && !error && (
-        <div className="card">
-          <h2>No posts yet 🐾</h2>
+        <div className="card empty-state">
+          <PawMark size={40} />
+          <h2>No posts yet</h2>
           <p>
             Truffle and Waffle are pets #1 and #2, but nobody has posted
             yet. Be the first:
@@ -71,7 +73,7 @@ export default async function FeedPage() {
         </div>
       )}
       {posts.map((post) => (
-        <article className="card" key={post.id}>
+        <article className="card post-card" key={post.id}>
           {post.pets && (
             <div className="post-header">
               {post.pets.photo_url ? (
@@ -86,7 +88,7 @@ export default async function FeedPage() {
                   className="pet-avatar pet-avatar-small pet-avatar-placeholder"
                   aria-hidden="true"
                 >
-                  🐾
+                  <PawMark size={20} />
                 </div>
               )}
               <div>
@@ -107,8 +109,8 @@ export default async function FeedPage() {
             alt={post.caption ?? "Pet photo"}
             className="post-photo"
           />
-          {post.caption && <p>{post.caption}</p>}
-          <p className="stub-note">
+          {post.caption && <p className="post-caption">{post.caption}</p>}
+          <p className="post-time">
             {new Date(post.created_at).toLocaleString()}
           </p>
         </article>

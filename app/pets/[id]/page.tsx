@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import ClaimPetButton from "@/components/ClaimPetButton";
 import NewPostForm from "@/components/NewPostForm";
 import type { Pet, Post } from "@/lib/types";
+import PawMark from "@/components/PawMark";
+import StickerBadge from "@/components/StickerBadge";
 
 // /pets/[id] — a pet's public profile page. Owner sees the post form;
 // a logged-in visitor sees a claim button if the pet is an unowned
@@ -52,18 +54,28 @@ export default async function PetPage({
 
   return (
     <>
-      <div className="card">
+      <div className="card pet-profile">
         {p.photo_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.photo_url} alt={p.name} className="post-photo" />
+          <img src={p.photo_url} alt={p.name} className="pet-profile-photo" />
         )}
+        <div className="pet-profile-body">
         <h1>{p.name}</h1>
-        <p className="stub-note">
-          {[p.breed, p.species, p.city].filter(Boolean).join(" · ")}
-        </p>
-        {p.bio && <p>{p.bio}</p>}
+        <ul className="pet-meta">
+          {[p.breed, p.species, p.city].filter(Boolean).map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+          {isUnowned && (
+            <li style={{ border: "none", background: "none", padding: 0 }}>
+              <StickerBadge rotate={-4} tone="amber">Unclaimed</StickerBadge>
+            </li>
+          )}
+        </ul>
+        {p.bio && <p className="pet-bio">{p.bio}</p>}
         {p.microchip_id && (
-          <p className="stub-note">Microchip: {p.microchip_id}</p>
+          <p className="microchip-note">
+            <PawMark size={14} /> Microchip: {p.microchip_id}
+          </p>
         )}
 
         {isUnowned && user && (
@@ -82,6 +94,7 @@ export default async function PetPage({
             they&apos;re yours.
           </p>
         )}
+        </div>
       </div>
 
       {isOwner && (
@@ -92,18 +105,18 @@ export default async function PetPage({
 
       {posts.length === 0 ? (
         <p className="stub-note">
-          No posts yet{isOwner ? " — make the first one above 🐾" : "."}
+          No posts yet{isOwner ? " — make the first one above." : "."}
         </p>
       ) : (
         posts.map((post) => (
-          <article className="card" key={post.id}>
+          <article className="card post-card" key={post.id}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={post.image_url}
               alt={post.caption ?? `${p.name} photo`}
               className="post-photo"
             />
-            {post.caption && <p>{post.caption}</p>}
+            {post.caption && <p className="post-caption">{post.caption}</p>}
             <p className="stub-note">
               {new Date(post.created_at).toLocaleString()}
             </p>

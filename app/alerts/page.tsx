@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { MissingAlert } from "@/lib/types";
+import PawMark from "@/components/PawMark";
 
 // /alerts — active missing-pet alerts (V1 wedge #1).
 //
@@ -39,14 +40,14 @@ export default async function AlertsPage() {
       <h1>Missing-pet alerts</h1>
       {error && <p className="stub-note">Couldn&apos;t load alerts: {error.message}</p>}
       {alerts.length === 0 && !error && (
-        <div className="card">
-          <p className="stub-note">
-            No active alerts. Every pet is home. 🐾
-          </p>
+        <div className="card empty-state">
+          <PawMark size={40} />
+          <h2>Every pet is home</h2>
+          <p>No active missing-pet alerts right now.</p>
         </div>
       )}
       {alerts.map((alert) => (
-        <article className="card" key={alert.id}>
+        <article className="card alert-card" key={alert.id}>
           <h2>Missing in {alert.city}</h2>
           {alert.description && <p>{alert.description}</p>}
           <p className="stub-note">

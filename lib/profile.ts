@@ -6,15 +6,21 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 //
 // ignoreDuplicates means an existing row (with the user's edited
 // display_name/city) is never overwritten by a later login.
+// Only the id: display_name/city are the user's to edit and must never
+// be clobbered by a login-time upsert.
+export function profileUpsertPayload(userId: string): { id: string } {
+  return { id: userId };
+}
+
 export async function ensureProfile(
   supabase: SupabaseClient,
   user: User
 ): Promise<{ error: string | null }> {
   const { error } = await supabase
     .from("profiles")
-    .upsert(
-      { id: user.id },
-      { onConflict: "id", ignoreDuplicates: true }
-    );
+    .upsert(profileUpsertPayload(user.id), {
+      onConflict: "id",
+      ignoreDuplicates: true,
+    });
   return { error: error ? error.message : null };
 }

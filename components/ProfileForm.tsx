@@ -75,7 +75,7 @@ export default function ProfileForm({
       <button type="submit" className="primary" disabled={status === "saving"}>
         {status === "saving" ? "Saving…" : "Save profile"}
       </button>
-      {status === "saved" && <p className="form-note">Saved 🐾</p>}
+      {status === "saved" && <p className="form-note">Saved</p>}
       {status === "error" && (
         <p className="form-note">Couldn&apos;t save. Try again.</p>
       )}

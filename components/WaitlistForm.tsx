@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { buildWaitlistEntry } from "@/lib/validation";
 
 // Waitlist signup form. Inserts into the `waitlist` table (see
 // supabase/schema.sql). The has_pet toggle is the important bit of data:
@@ -24,12 +25,9 @@ export default function WaitlistForm() {
       return;
     }
     setStatus("submitting");
-    const { error } = await supabase.from("waitlist").insert({
-      email: email.trim().toLowerCase(),
-      has_pet: hasPet,
-      pet_name: hasPet && petName.trim() ? petName.trim() : null,
-      city: city.trim() || null,
-    });
+    const { error } = await supabase
+      .from("waitlist")
+      .insert(buildWaitlistEntry({ email, hasPet, petName, city }));
     if (!error) {
       setStatus("done");
     } else if (error.code === "23505") {
@@ -43,7 +41,7 @@ export default function WaitlistForm() {
   if (status === "done" || status === "already") {
     return (
       <div className="card" role="status">
-        <h2>{status === "done" ? "You're in line 🐾" : "Already in line 🐾"}</h2>
+        <h2>{status === "done" ? "You're in line" : "Already in line"}</h2>
         <p>
           Truffle and Waffle are #1 and #2. We&apos;ll email you when Pawllo
           opens in your city.
