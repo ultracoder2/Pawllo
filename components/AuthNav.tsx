@@ -49,6 +49,7 @@ export default function AuthNav() {
       {loggedIn ? (
         <>
           <Link href="/my-pets">My pets</Link>
+          <Link href="/reminders">Reminders</Link>
           <button type="button" className="nav-button" onClick={logOut}>
             Log out
           </button>

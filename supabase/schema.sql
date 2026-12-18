@@ -366,3 +366,32 @@ alter table public.missing_alerts
 
 create index if not exists likes_post_idx on public.likes (post_id);
 create index if not exists follows_follower_idx on public.follows (follower_id);
+
+-- ---------------------------------------------------------------------------
+-- Health reminders upgrade (added with health reminders feature)
+-- ⚠️ RUN THIS BLOCK ONCE in the Supabase dashboard (SQL Editor -> Run).
+-- Adding/editing reminders will fail until these columns exist.
+-- Safe to re-run. Existing rows keep working (due_at backfilled).
+-- ---------------------------------------------------------------------------
+
+alter table public.health_reminders
+  add column if not exists due_at timestamptz,
+  add column if not exists recurrence text not null default 'none',
+  add column if not exists notes text,
+  add column if not exists completed_at timestamptz;
+
+update public.health_reminders
+  set due_at = (due_date::timestamp + interval '9 hours')
+  where due_at is null;
+
+alter table public.health_reminders
+  drop constraint if exists health_reminders_recurrence_check;
+alter table public.health_reminders
+  add constraint health_reminders_recurrence_check
+  check (recurrence in ('none', 'daily', 'weekly', 'monthly', 'yearly'));
+
+alter table public.health_reminders
+  drop constraint if exists health_reminders_type_check;
+alter table public.health_reminders
+  add constraint health_reminders_type_check
+  check (type in ('vaccine', 'medication', 'vet_visit', 'grooming', 'other'));

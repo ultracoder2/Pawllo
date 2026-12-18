@@ -108,3 +108,21 @@ Format: date, decision, why, alternatives rejected.
   two count indexes. Row-aggregated counts can't drift.
 - **Rejected:** Pet-to-pet follows/likes (cute, but the actor is always
   a human); denormalized like/follower counters (drift risk, premature).
+
+## 2026-12-17 — Health reminders: private, recurring, preset-first
+
+- **Decision:** Reminders live per pet, visible only to the owner (RLS
+  "reminders owner all" + UI only renders for owners). Types:
+  vaccination/medication/vet visit/grooming/other. Recurrence
+  none/daily/weekly/monthly/yearly; marking done rolls recurring
+  reminders to the next future occurrence (skipping missed ones) instead
+  of closing them. Quick-add presets: rabies + DHPP (yearly), flea &
+  tick (monthly). All-pets view at `/reminders` grouped
+  overdue/today/this week/later; header + My Pets link to it (mobile
+  bottom nav stays 4 items).
+- **Why:** The daily-habit hook — owners return for care nudges, not
+  just the feed. Health data is sensitive, so privacy is structural,
+  not a setting. Presets remove blank-form friction for the common cases.
+- **Schema:** `health_reminders` extended with `due_at`, `recurrence`,
+  `notes`, `completed_at`, `grooming` type (idempotent block at end of
+  schema.sql; must run once in dashboard).

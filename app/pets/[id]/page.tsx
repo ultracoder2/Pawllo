@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ClaimPetButton from "@/components/ClaimPetButton";
 import NewPostForm from "@/components/NewPostForm";
-import type { AlertWithPet, Pet, Post } from "@/lib/types";
+import type { AlertWithPet, HealthReminder, Pet, Post } from "@/lib/types";
+import RemindersSection from "@/components/RemindersSection";
 import ReportMissingForm from "@/components/ReportMissingForm";
 import AlertCard from "@/components/AlertCard";
 import PawMark from "@/components/PawMark";
@@ -17,8 +18,8 @@ import { fetchPostSocial } from "@/lib/social-queries";
 // a logged-in visitor sees a claim button if the pet is an unowned
 // seed pet (Truffle / Waffle).
 //
-// Follow button + likes/comments are live. TODO: owner edit form,
-// health reminders (owner-only, RLS enforces).
+// Follow button, likes/comments, and owner-only health reminders
+// (RLS enforces privacy). TODO: owner edit form.
 
 export default async function PetPage({
   params,
@@ -82,6 +83,16 @@ export default async function PetPage({
     fetchPostSocial(supabase, posts.map((post) => post.id), user?.id ?? null),
   ]);
   const isFollowing = !!followRow.data;
+
+  // Health reminders are owner-only (RLS private); only fetch for owner.
+  const { data: remindersData } = isOwner
+    ? await supabase
+        .from("health_reminders")
+        .select("*")
+        .eq("pet_id", id)
+        .order("due_date", { ascending: true })
+    : { data: null };
+  const reminders = (remindersData ?? []) as HealthReminder[];
 
   const activeAlert = activeAlertData
     ? ({ ...activeAlertData, pet: p } as unknown as AlertWithPet)
@@ -161,6 +172,10 @@ export default async function PetPage({
             defaultCity={p.city ?? ""}
           />
         </details>
+      )}
+
+      {isOwner && (
+        <RemindersSection petId={p.id} petName={p.name} initialReminders={reminders} />
       )}
 
       {isOwner && (

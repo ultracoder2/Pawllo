@@ -772,3 +772,37 @@ code {
   border: 2px solid var(--forest, #0f5e5c);
 }
 .follower-count { font-weight: 700; color: var(--muted, #7a6a55); }
+
+/* --- Health reminders --------------------------------------------------- */
+.reminder-list { display: grid; gap: 0.8rem; margin: 0.8rem 0; }
+.reminder-card {
+  border: 2px solid var(--border, #f0e2cb); border-left-width: 8px;
+  border-radius: 16px; padding: 0.9rem 1rem; background: #fff;
+}
+.reminder-overdue { border-left-color: var(--accent, #ff7a59); }
+.reminder-today, .reminder-week { border-left-color: var(--amber, #ffb340); }
+.reminder-upcoming { border-left-color: var(--forest, #0f5e5c); }
+.reminder-done { border-left-color: var(--muted, #7a7263); opacity: 0.75; }
+.reminder-main { display: flex; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+.reminder-due { font-weight: 800; }
+.reminder-due-overdue { color: var(--accent, #ff7a59); }
+.reminder-due-today, .reminder-due-week { color: #b97a00; }
+.reminder-due-upcoming { color: var(--forest, #0f5e5c); }
+.reminder-due-done { color: var(--muted, #7a7263); }
+.reminder-meta { margin: 0.25rem 0; font-weight: 700; color: var(--muted, #7a7263); }
+.reminder-notes { margin: 0.25rem 0; }
+.reminder-actions, .reminder-form-actions {
+  display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.7rem;
+}
+.reminder-form { display: grid; gap: 0.8rem; margin-top: 0.8rem; }
+.reminder-form label { font-weight: 700; display: grid; gap: 0.35rem; }
+.reminder-presets { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.preset-chip {
+  border: 2px dashed var(--forest, #0f5e5c); background: var(--forest-soft, #e0f0ec);
+  color: var(--forest-dark, #0a4543); border-radius: 999px;
+  padding: 0.35rem 0.8rem; font-weight: 800; cursor: pointer;
+}
+.reminder-group-heading { margin-top: 1.6rem; }
+.reminder-group-overdue { color: var(--accent, #ff7a59); }
+.reminder-group-today, .reminder-group-week { color: #b97a00; }
+.reminder-group-later { color: var(--forest, #0f5e5c); }

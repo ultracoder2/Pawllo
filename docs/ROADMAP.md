@@ -31,6 +31,11 @@ Status as of Dec 17, 2026 (launch day). Live: https://pawllo.vercel.app
       optimistic toggle, expandable comment threads (delete own),
       follow a pet + follower counts, "Pets you follow" on My Pets.
       Humans act, pets receive (see DECISIONS.md). **69 tests passing.**
+- [x] **Health reminders** (Dec 17, 2026): per-pet owner-only reminders
+      (vaccination/medication/vet/grooming), recurrence with mark-done
+      rollover, overdue/today/week/later grouping on `/reminders`,
+      quick-add presets (rabies/DHPP yearly, flea & tick monthly).
+      Daily-habit hook; fully private via RLS.
 
 ## In progress
 
@@ -38,15 +43,13 @@ Status as of Dec 17, 2026 (launch day). Live: https://pawllo.vercel.app
 
 ## Next (in order)
 
-1. **Health reminders** — vaccination/medication nudges; the daily-habit
-   hook. (`health_reminders` table already exists, fully private.)
-2. **Push notifications** — polish PWA install flow first; missing-pet
+1. **Push notifications** — polish PWA install flow first; missing-pet
    alerts nearby are the killer use case.
-3. **Live playdate calls** (wedge #2, money) — scheduled video calls for
+2. **Live playdate calls** (wedge #2, money) — scheduled video calls for
    non-owners; needs verified owners, scheduled windows, report/block
    from day one. Heaviest build; after basics prove out.
-4. **Payments + toy gifting** — paid calls and gifting margin.
-5. **Marketplace / vets / product reviews** — only at scale; commissions.
+3. **Payments + toy gifting** — paid calls and gifting margin.
+4. **Marketplace / vets / product reviews** — only at scale; commissions.
 
 ## Admin / launch checklist
 

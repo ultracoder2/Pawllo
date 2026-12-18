@@ -146,6 +146,19 @@ export default async function MyPetsPage() {
       )}
 
       <section className="card">
+        <h2>Health reminders</h2>
+        <p className="stub-note">
+          Vaccinations, medications, and vet visits across your pets,
+          soonest first.
+        </p>
+        <p>
+          <Link href="/reminders" className="button-link">
+            View reminders
+          </Link>
+        </p>
+      </section>
+
+      <section className="card">
         <h2>Pets you follow</h2>
         {following.length === 0 ? (
           <p className="stub-note">

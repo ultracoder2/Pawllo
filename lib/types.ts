@@ -82,16 +82,32 @@ export interface AlertWithPet extends MissingAlert {
   pet: Pet | null;
 }
 
-export type ReminderType = "vaccine" | "medication" | "vet_visit" | "other";
+export type ReminderType =
+  | "vaccine"
+  | "medication"
+  | "vet_visit"
+  | "grooming"
+  | "other";
+
+export type ReminderRecurrence = "none" | "daily" | "weekly" | "monthly" | "yearly";
 
 export interface HealthReminder {
   id: string;
   pet_id: string;
   type: ReminderType;
   title: string;
-  due_date: string; // ISO date
+  due_date: string; // ISO date, kept in sync with due_at
+  due_at: string | null; // ISO timestamp; null on pre-reminders rows
+  recurrence: ReminderRecurrence;
+  notes: string | null;
   done: boolean;
+  completed_at: string | null;
   created_at: string;
+}
+
+// Reminder row joined with its pet (all-pets reminders page).
+export interface ReminderWithPet extends HealthReminder {
+  pet: Pick<Pet, "id" | "name" | "photo_url"> | null;
 }
 
 export interface WaitlistEntry {
