@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Baloo_2, Nunito } from "next/font/google";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import InstallPrompt from "@/components/InstallPrompt";
 import AuthNav from "@/components/AuthNav";
 import MobileNav from "@/components/MobileNav";
 import PawMark from "@/components/PawMark";
@@ -42,6 +43,7 @@ export default function RootLayout({
           Pawllo · pawllo.app · Truffle &amp; Waffle approved
         </footer>
         <MobileNav />
+        <InstallPrompt />
         <ServiceWorkerRegister />
       </body>
     </html>

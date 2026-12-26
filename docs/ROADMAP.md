@@ -1,6 +1,6 @@
 # Pawllo — Roadmap
 
-Status as of Dec 17, 2026 (launch day). Live: https://pawllo.vercel.app
+Status as of Dec 25, 2026. Live: https://pawllo.vercel.app
 
 ## Done
 
@@ -43,19 +43,29 @@ Status as of Dec 17, 2026 (launch day). Live: https://pawllo.vercel.app
       Unowned seed pets cannot be deleted until claimed (RLS).
       **115 tests passing.**
 
+- [x] **Push notifications** (Dec 25, 2026, code complete): PWA install
+      banner (beforeinstallprompt + iOS guidance, 30-day dismiss), paw
+      icons, Web Push opt-in card on /alerts (city/approx location,
+      10/25/50 km radius, default 25), `push_subscriptions` table with
+      own-row RLS, service-worker push/notificationclick, VAPID sending
+      route (`/api/push/notify-alert`) triggered on report-missing,
+      one blast per alert, expired-subscription cleanup. **162 tests.**
+      ⚠️ Goes live for users only after owner setup: run the push block
+      in `supabase/schema.sql`, set VAPID env vars in Vercel, unpause
+      Supabase if paused (RUNBOOK "Push notifications setup").
+      Google OAuth deferred by Arun Dec 25 until after push.
+
 ## In progress
 
 - Nothing in progress; next feature below.
 
 ## Next (in order)
 
-1. **Push notifications** — polish PWA install flow first; missing-pet
-   alerts nearby are the killer use case.
-2. **Live playdate calls** (wedge #2, money) — scheduled video calls for
+1. **Live playdate calls** (wedge #2, money) — scheduled video calls for
    non-owners; needs verified owners, scheduled windows, report/block
    from day one. Heaviest build; after basics prove out.
-3. **Payments + toy gifting** — paid calls and gifting margin.
-4. **Marketplace / vets / product reviews** — only at scale; commissions.
+2. **Payments + toy gifting** — paid calls and gifting margin.
+3. **Marketplace / vets / product reviews** — only at scale; commissions.
 
 ## Admin / launch checklist
 
@@ -64,7 +74,7 @@ Status as of Dec 17, 2026 (launch day). Live: https://pawllo.vercel.app
 - [ ] Trademark check for "Pawllo"
 - [ ] Attach pawllo.app to Vercel + update Supabase Auth URLs
 - [ ] Decide repo visibility (currently public)
-- [ ] PWA icons (see `public/icons/README.md`)
+- [x] PWA icons (generated Dec 25, 2026 — paw on teal, `public/icons/`)
 - [ ] Claim Truffle & Waffle + post their first photos (first real content)
 - [ ] Launch dense: Trenton/Hamilton, NJ
 

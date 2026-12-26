@@ -69,14 +69,37 @@ export default function ReportMissingForm({
       return;
     }
 
-    const { error: writeError } = alert
-      ? await supabase
-          .from("missing_alerts")
-          .update(buildAlertUpdate(input))
-          .eq("id", alert.id)
-      : await supabase
-          .from("missing_alerts")
-          .insert(buildAlertInsert({ ...input, petId, reporterId: user.id }));
+    let newAlertId: string | null = null;
+    let writeError: { message: string } | null = null;
+    if (alert) {
+      const res = await supabase
+        .from("missing_alerts")
+        .update(buildAlertUpdate(input))
+        .eq("id", alert.id);
+      writeError = res.error;
+    } else {
+      const res = await supabase
+        .from("missing_alerts")
+        .insert(buildAlertInsert({ ...input, petId, reporterId: user.id }))
+        .select("id")
+        .single();
+      writeError = res.error;
+      newAlertId = res.data?.id ?? null;
+    }
+
+    if (!writeError && newAlertId) {
+      // Ping opted-in neighbors (Web Push). Best-effort: the alert is
+      // live either way, and the route no-ops until VAPID is configured.
+      try {
+        await fetch("/api/push/notify-alert", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ alertId: newAlertId }),
+        });
+      } catch {
+        // Non-fatal.
+      }
+    }
 
     setBusy(false);
     if (writeError) {

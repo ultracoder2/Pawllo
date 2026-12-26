@@ -145,3 +145,28 @@ Format: date, decision, why, alternatives rejected.
   secret lives only in Supabase, never in the repo.
 - **Rejected:** Google-only (excludes non-Google users); email/password
   (password storage/reset burden for no benefit).
+
+## 2026-12-25 — Push notifications before Google OAuth
+
+- **Decision:** Build Web Push for missing-pet alerts nearby first
+  (Arun's call Dec 25, 2026; Google sign-in setup deferred until after).
+  Opt-in card on /alerts explains value before the browser prompt;
+  subscriber picks city and/or approximate location (~1 km rounding,
+  same privacy rule as alerts) and radius 10/25/50 km (default 25 km —
+  covers Trenton+Hamilton+nearby towns without spamming a whole county).
+  City-match fallback when coordinates are missing. One push blast per
+  alert (`push_notified_at` claimed atomically), reporter excluded,
+  payload never contains owner contact info, expired subscriptions
+  (404/410) deleted. Install banner is not naggy: only when the browser
+  offers install or iOS guidance applies, dismissal silences 30 days.
+- **Why:** Missing-pet alerts are wedge #1 and only work if neighbors
+  see them fast; push is the mechanism. Google OAuth is login friction,
+  push is the product working.
+- **Security:** `push_subscriptions` is own-row RLS only. The sending
+  route uses narrow security-definer RPCs instead of a `service_role`
+  key in the app; the RPC returns distance, never subscriber coords.
+  VAPID private key lives only in `.env.local` / Vercel env vars.
+- **Rejected:** Service-role key in the Next.js app (broad secret,
+  unnecessary); notifying all users regardless of distance (spam);
+  asking notification permission on page load (dark pattern, browsers
+  punish it).

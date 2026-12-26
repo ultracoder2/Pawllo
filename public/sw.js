@@ -1,10 +1,9 @@
-// Pawllo service worker — deliberately simple for V1.
+// Pawllo service worker.
 // Strategy: network-first for pages (always fresh), cache-first for
-// static assets (fast repeat visits + basic offline shell).
-// TODO (V1): add Web Push handling here for missing-pet alerts:
-//   self.addEventListener("push", ...) + notificationclick.
+// static assets (fast repeat visits + basic offline shell), plus Web
+// Push for missing-pet alerts nearby (payload built in lib/push.ts).
 
-const CACHE = "pawllo-v1";
+const CACHE = "pawllo-v2";
 const CORE_ASSETS = ["/", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -52,5 +51,44 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
     )
+  );
+});
+
+// --- Web Push: missing-pet alerts nearby ---------------------------------
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { body: event.data ? event.data.text() : "" };
+  }
+  const title = payload.title || "Missing pet near you";
+  const options = {
+    body: payload.body || "A pet was reported missing near you. Tap to help.",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: payload.tag || "pawllo-missing-pet",
+    renotify: true,
+    data: { url: payload.url || "/alerts" },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/alerts";
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clients) => {
+        for (const client of clients) {
+          if (new URL(client.url).origin === self.location.origin) {
+            client.navigate(url);
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(url);
+      })
   );
 });

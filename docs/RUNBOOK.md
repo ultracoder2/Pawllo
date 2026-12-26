@@ -70,6 +70,38 @@ on yet — use the email link below" (magic link keeps working).
 6. Test: pawllo.vercel.app/login → Continue with Google → lands on
    /my-pets; first login seeds display name from the Google account.
 
+## Push notifications setup (one-time, owner only)
+
+Code shipped Dec 25, 2026. Until these steps are done the /alerts card
+shows "isn't switched on yet" (or a save error) and sending no-ops —
+nothing breaks.
+
+1. **Unpause Supabase if needed:** free projects pause after ~1 week
+   idle (alerts page showing "Couldn't load alerts: fetch failed" is
+   the symptom). supabase.com → Continue with GitHub → project Pawllo →
+   Restore/Unpause if prompted.
+2. **Run the push SQL block:** SQL Editor → New query → paste the
+   "Push notifications" block at the end of `supabase/schema.sql`
+   (creates `push_subscriptions`, RLS, `push_notified_at`, two RPCs) →
+   Run. Safe to re-run.
+3. **Set VAPID env vars in Vercel:** a key pair was generated Dec 25,
+   2026 into `~/workspace/pawllo/.env.local` on the Muse machine
+   (gitignored; never paste the private key in chat). In Vercel →
+   project pawllo → Settings → Environment Variables, add for
+   **Production + Preview**, copying values from that file:
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`
+   - `VAPID_PRIVATE_KEY`
+   - `VAPID_SUBJECT` (mailto: address)
+   Alternatively generate a fresh pair anywhere with
+   `npx web-push generate-vapid-keys` and use those values in both
+   Vercel and `.env.local` (public/private must match).
+4. **Redeploy** (Vercel → Deployments → Redeploy, or push any commit)
+   so the env vars take effect.
+5. **Test:** sign in on pawllo.vercel.app/alerts → Turn on alerts
+   (allow notifications) → from a second account/device nearby, report
+   a pet missing → first device gets one notification; tapping it
+   opens /alerts. iOS: install to home screen first (16.4+).
+
 ## Running schema SQL
 
 1. supabase.com → Continue with GitHub (ultracoder2) → project **Pawllo**.
@@ -91,6 +123,8 @@ on yet — use the email link below" (magic link keeps working).
 | Claim Truffle/Waffle fails with RLS error | "pets claim unowned" policy missing | Run the claim-policy block in `supabase/schema.sql` |
 | Waitlist/feed shows "not connected" locally | `.env.local` missing or dev server not restarted | Create `.env.local` (above), restart `npm run dev` |
 | Supabase sign-in rejects email/password | Account was created via GitHub; there is no account password | Use "Continue with GitHub" (ultracoder2) |
+| Push card says "isn't switched on yet" | VAPID env vars missing in Vercel (or no redeploy since adding) | Push notifications setup steps 3–4 above |
+| Turn on alerts fails saving subscription | Push SQL block not run yet | Push notifications setup step 2 above |
 | Free Supabase project paused | Free projects pause after ~1 week of inactivity | Unpause from the Supabase dashboard |
 
 ## Security rules

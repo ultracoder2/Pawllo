@@ -24,7 +24,7 @@
 ### Tables (public schema)
 
 `profiles`, `pets`, `posts`, `likes`, `comments`, `follows`,
-`missing_alerts`, `health_reminders`, `waitlist`
+`missing_alerts`, `health_reminders`, `waitlist`, `push_subscriptions`
 
 - `pets.owner_id` is nullable so seed pets (Truffle, Waffle) can exist
   unowned until claimed.
@@ -59,6 +59,16 @@ Project Settings → API.
 - `NEXT_PUBLIC_SUPABASE_URL` — project URL
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — publishable/anon key (public by
   design; RLS is what protects data)
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY` — Web Push public key (browser-safe)
+- `VAPID_PRIVATE_KEY` — Web Push private key (**server-only secret**)
+- `VAPID_SUBJECT` — `mailto:` contact for push services
+
+Push sending (`app/api/push/notify-alert`) reads subscriber rows only
+through the security-definer RPC `push_targets_for_alert` (reporter-only,
+returns distance/city-match, never subscriber coordinates), so own-row
+RLS on `push_subscriptions` stays intact and no `service_role` key is
+needed in the app. Without VAPID vars the route no-ops and the opt-in
+card shows "isn't switched on yet".
 
 Never use or commit the `service_role`/secret key in this app.
 

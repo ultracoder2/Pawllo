@@ -395,3 +395,134 @@ alter table public.health_reminders
 alter table public.health_reminders
   add constraint health_reminders_type_check
   check (type in ('vaccine', 'medication', 'vet_visit', 'grooming', 'other'));
+
+-- ---------------------------------------------------------------------------
+-- Push notifications: missing-pet alerts nearby (added Dec 25, 2026)
+-- ⚠️ RUN THIS BLOCK ONCE in the Supabase dashboard (SQL Editor -> Run).
+-- The notification card shows "isn't switched on yet" / save errors
+-- until this has run AND VAPID env vars are set in Vercel (see
+-- docs/RUNBOOK.md "Push notifications setup"). Safe to re-run.
+--
+-- Design: subscriptions are own-row only (RLS). The server route never
+-- reads other users' rows directly and no service_role key lives in
+-- the app; instead two narrow security-definer RPCs do the cross-user
+-- work: push_targets_for_alert (only callable by the alert's reporter,
+-- returns distance_km/city_match, never subscriber coordinates) and
+-- delete_push_subscription_by_endpoint (exact-endpoint cleanup of
+-- expired subscriptions; endpoints are unguessable capability URLs).
+-- Coordinates are stored rounded to ~1 km by the app, never exact.
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  city text,
+  latitude double precision,
+  longitude double precision,
+  radius_km integer not null default 25 check (radius_km between 1 and 100),
+  notify_missing_nearby boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists push_subscriptions_user_idx
+  on public.push_subscriptions (user_id);
+
+alter table public.push_subscriptions enable row level security;
+
+drop policy if exists "push subscriptions own select" on public.push_subscriptions;
+create policy "push subscriptions own select" on public.push_subscriptions
+  for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "push subscriptions own insert" on public.push_subscriptions;
+create policy "push subscriptions own insert" on public.push_subscriptions
+  for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "push subscriptions own update" on public.push_subscriptions;
+create policy "push subscriptions own update" on public.push_subscriptions
+  for update to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "push subscriptions own delete" on public.push_subscriptions;
+create policy "push subscriptions own delete" on public.push_subscriptions
+  for delete to authenticated using (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+
+-- One push blast per alert, ever (claimed atomically by the route).
+alter table public.missing_alerts
+  add column if not exists push_notified_at timestamptz;
+
+-- Candidates for an alert's push: opted-in subscribers other than the
+-- reporter, with haversine distance (when both sides have coords) and
+-- a city-match fallback flag. Only the reporter may call this.
+create or replace function public.push_targets_for_alert(p_alert_id uuid)
+returns table (
+  user_id uuid,
+  endpoint text,
+  p256dh text,
+  auth text,
+  notify_missing_nearby boolean,
+  radius_km integer,
+  city text,
+  latitude double precision,
+  longitude double precision,
+  distance_km double precision,
+  city_match boolean
+)
+language sql
+security definer
+set search_path = public
+as $$
+  select
+    ps.user_id,
+    ps.endpoint,
+    ps.p256dh,
+    ps.auth,
+    ps.notify_missing_nearby,
+    ps.radius_km,
+    null::text as city,
+    null::double precision as latitude,
+    null::double precision as longitude,
+    case
+      when ps.latitude is not null and ps.longitude is not null
+       and a.latitude is not null and a.longitude is not null
+      then 6371 * 2 * asin(sqrt(
+        power(sin(radians(ps.latitude - a.latitude) / 2), 2)
+        + cos(radians(a.latitude)) * cos(radians(ps.latitude))
+          * power(sin(radians(ps.longitude - a.longitude) / 2), 2)
+      ))
+      else null
+    end as distance_km,
+    (
+      ps.city is not null
+      and lower(split_part(ps.city, ',', 1)) is not null
+      and regexp_replace(lower(trim(split_part(ps.city, ',', 1))),
+            '\s+(township|twp\.?|borough|boro|city)$', '')
+          = regexp_replace(lower(trim(split_part(a.city, ',', 1))),
+            '\s+(township|twp\.?|borough|boro|city)$', '')
+    ) as city_match
+  from public.missing_alerts a
+  join public.push_subscriptions ps
+    on ps.user_id <> a.reporter_id
+   and ps.notify_missing_nearby = true
+  where a.id = p_alert_id
+    and a.reporter_id = auth.uid()
+    and a.status = 'active';
+$$;
+
+revoke all on function public.push_targets_for_alert(uuid) from public, anon;
+grant execute on function public.push_targets_for_alert(uuid) to authenticated;
+
+-- Expired-subscription cleanup (push service returned 404/410).
+create or replace function public.delete_push_subscription_by_endpoint(p_endpoint text)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  delete from public.push_subscriptions where endpoint = p_endpoint;
+$$;
+
+revoke all on function public.delete_push_subscription_by_endpoint(text) from public, anon;
+grant execute on function public.delete_push_subscription_by_endpoint(text) to authenticated;

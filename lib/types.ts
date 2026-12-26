@@ -116,3 +116,20 @@ export interface WaitlistEntry {
   pet_name: string | null;
   city: string | null;
 }
+
+// Web Push subscription for missing-pet alerts nearby (own-row RLS).
+// Coordinates rounded to ~1 km, same privacy rule as alerts.
+export interface PushSubscription {
+  id: string;
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  city: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  radius_km: number;
+  notify_missing_nearby: boolean;
+  created_at: string;
+  updated_at: string;
+}

@@ -1082,3 +1082,138 @@ code {
     width: 100%;
   }
 }
+
+/* --- Push notifications + install prompt ------------------------------- */
+
+.notify-card {
+  position: relative;
+  border-color: #f3d9b8;
+  background: linear-gradient(180deg, #fffdf8, var(--surface));
+}
+
+.notify-card h2 {
+  margin: 0.35rem 0 0.4rem;
+  font-size: 1.35rem;
+}
+
+.notify-badge {
+  display: inline-block;
+  padding: 0.18rem 0.7rem;
+  border-radius: 999px;
+  background: var(--amber);
+  color: #5b3a00;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+.notify-fields {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1rem 0;
+}
+
+@media (min-width: 640px) {
+  .notify-fields {
+    grid-template-columns: 1fr 220px;
+  }
+}
+
+.notify-fields label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.notify-fields input,
+.notify-fields select {
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+  width: 100%;
+}
+
+.notify-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.notify-toggle {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  margin-top: 1rem;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.notify-toggle input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--forest);
+}
+
+.install-banner {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: min(560px, calc(100vw - 2rem));
+  padding: 0.8rem 1rem;
+  border: 1px solid #f3d9b8;
+  border-radius: 18px;
+  background: #fffdf8;
+  box-shadow: 0 16px 40px -16px rgba(51, 48, 42, 0.45);
+  color: var(--forest);
+}
+
+.install-banner p {
+  margin: 0;
+  flex: 1;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.install-banner .install-button {
+  min-height: 44px;
+  padding: 0.55rem 1.2rem;
+}
+
+.install-dismiss {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+@media (min-width: 721px) {
+  .install-banner {
+    bottom: 1.25rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .notify-actions .primary,
+  .notify-actions .button-ghost {
+    flex: 1 1 100%;
+  }
+}
