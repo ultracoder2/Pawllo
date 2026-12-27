@@ -1245,3 +1245,11 @@ code {
     flex: 1 1 100%;
   }
 }
+
+/* --- Legal pages (privacy / terms) ------------------------------------ */
+.legal-card { max-width: 680px; margin: 0 auto 1.25rem; line-height: 1.65; }
+.legal-card h2 { margin: 1.6rem 0 0.5rem; font-size: 1.15rem; }
+.legal-card ul { padding-left: 1.25rem; }
+.legal-card li { margin-bottom: 0.5rem; }
+.auth-legal { margin-top: 1.25rem; text-align: center; }
+.site-footer a { color: inherit; text-underline-offset: 2px; }

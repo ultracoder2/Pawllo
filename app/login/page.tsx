@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import {
   buildOAuthRedirectUrl,
@@ -161,6 +162,10 @@ export default function LoginPage() {
           </form>
         </>
       )}
+      <p className="stub-note auth-legal">
+        By signing in you agree to our <Link href="/terms">Terms</Link> and{" "}
+        <Link href="/privacy">Privacy Policy</Link>.
+      </p>
     </div>
   );
 }

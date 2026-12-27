@@ -40,7 +40,11 @@ export default function RootLayout({
         <main>{children}</main>
         <footer className="site-footer">
           <PawMark size={15} />
-          Pawllo · pawllo.app · Truffle &amp; Waffle approved
+          <span>
+            Pawllo · pawllo.app · Truffle &amp; Waffle approved ·{" "}
+            <Link href="/privacy">Privacy</Link> ·{" "}
+            <Link href="/terms">Terms</Link>
+          </span>
         </footer>
         <MobileNav />
         <InstallPrompt />
