@@ -4,7 +4,7 @@ import { ensureProfile } from "@/lib/profile";
 import ProfileForm from "@/components/ProfileForm";
 import ClaimPetButton from "@/components/ClaimPetButton";
 import type { Pet, Profile } from "@/lib/types";
-import PawMark from "@/components/PawMark";
+import PetCard from "@/components/PetCard";
 
 // /my-pets — your human profile + the pets you own, plus claim buttons
 // for any unowned seed pets (Truffle & Waffle until claimed).
@@ -112,20 +112,9 @@ export default async function MyPetsPage({
             they&apos;re officially on your account.
           </p>
           {unowned.map((pet) => (
-            <div className="pet-row" key={pet.id}>
-              <PetAvatar pet={pet} />
-              <div className="pet-row-main">
-                <Link href={`/pets/${pet.id}`}>
-                  <strong>{pet.name}</strong>
-                </Link>
-                <div className="stub-note">
-                  {[pet.breed, pet.species, pet.city]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </div>
-              </div>
+            <PetCard pet={pet} key={pet.id}>
               <ClaimPetButton petId={pet.id} petName={pet.name} />
-            </div>
+            </PetCard>
           ))}
         </section>
       )}
@@ -142,20 +131,7 @@ export default async function MyPetsPage({
       ) : (
         <>
           {pets.map((pet) => (
-            <article className="card pet-row" key={pet.id}>
-              <PetAvatar pet={pet} />
-              <div className="pet-row-main">
-                <Link href={`/pets/${pet.id}`}>
-                  <strong>{pet.name}</strong>
-                </Link>
-                <div className="stub-note">
-                  {[pet.breed, pet.species, pet.city]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </div>
-                {pet.bio && <p>{pet.bio}</p>}
-              </div>
-            </article>
+            <PetCard pet={pet} key={pet.id} asCard showBio />
           ))}
           <p>
             <Link href="/pets/new" className="button-link">
@@ -186,21 +162,7 @@ export default async function MyPetsPage({
             <Link href="/feed">feed</Link> and tap Follow on their profile.
           </p>
         ) : (
-          following.map((pet) => (
-            <div className="pet-row" key={pet.id}>
-              <PetAvatar pet={pet} />
-              <div className="pet-row-main">
-                <Link href={`/pets/${pet.id}`}>
-                  <strong>{pet.name}</strong>
-                </Link>
-                <div className="stub-note">
-                  {[pet.breed, pet.species, pet.city]
-                    .filter(Boolean)
-                    .join(" \u00b7 ")}
-                </div>
-              </div>
-            </div>
-          ))
+          following.map((pet) => <PetCard pet={pet} key={pet.id} />)
         )}
       </section>
 
@@ -219,16 +181,3 @@ export default async function MyPetsPage({
   );
 }
 
-function PetAvatar({ pet }: { pet: Pet }) {
-  if (pet.photo_url) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={pet.photo_url} alt={pet.name} className="pet-avatar" />
-    );
-  }
-  return (
-    <div className="pet-avatar pet-avatar-placeholder" aria-hidden="true">
-      <PawMark size={30} />
-    </div>
-  );
-}

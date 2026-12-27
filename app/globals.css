@@ -661,6 +661,34 @@ code {
   color: var(--muted);
 }
 
+/* Whole pet card is clickable: the name link stretches over the card.
+   Nested actions sit above the stretched layer so they stay usable. */
+.pet-card {
+  position: relative;
+  cursor: pointer;
+}
+
+.pet-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.pet-card-link:focus-visible {
+  outline: none;
+}
+
+.pet-card-link:focus-visible::after {
+  outline: 3px solid var(--forest);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.pet-card-actions {
+  position: relative;
+  z-index: 1;
+}
+
 .pet-avatar {
   width: 76px;
   height: 76px;
