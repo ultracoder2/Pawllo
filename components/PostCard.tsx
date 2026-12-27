@@ -33,7 +33,9 @@ export default function PostCard({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={pet.photo_url}
-              alt={pet.name}
+              alt=""
+              loading="lazy"
+              decoding="async"
               className="pet-avatar pet-avatar-small"
             />
           ) : (
@@ -57,7 +59,9 @@ export default function PostCard({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={post.image_url}
-        alt={post.caption ?? "Pet photo"}
+        alt={pet ? `Photo of ${pet.name}` : "Pet photo"}
+        loading="lazy"
+        decoding="async"
         className="post-photo"
       />
       <div className="post-social">

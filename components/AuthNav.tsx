@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 
 // Header nav that knows whether you're logged in. Server-rendered pages
 // still enforce everything via RLS; this is just for showing the right
@@ -19,19 +18,34 @@ export default function AuthNav() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const supabase = createClient();
-    if (!supabase) {
-      setLoggedIn(false);
-      return;
-    }
-    supabase.auth.getUser().then(({ data }) => setLoggedIn(!!data.user));
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) =>
-      setLoggedIn(!!session?.user)
-    );
-    return () => sub.subscription.unsubscribe();
+    // Supabase is dynamically imported so its ~69KB gzip stays out of
+    // every page's critical bundle (audit Dec 27, 2026); behavior is
+    // identical, the nav just resolves a tick after first paint.
+    let unsubscribe: (() => void) | undefined;
+    let cancelled = false;
+    import("@/lib/supabase/client").then(({ createClient }) => {
+      if (cancelled) return;
+      const supabase = createClient();
+      if (!supabase) {
+        setLoggedIn(false);
+        return;
+      }
+      supabase.auth.getUser().then(({ data }) => {
+        if (!cancelled) setLoggedIn(!!data.user);
+      });
+      const { data: sub } = supabase.auth.onAuthStateChange(
+        (_event, session) => setLoggedIn(!!session?.user)
+      );
+      unsubscribe = () => sub.subscription.unsubscribe();
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, []);
 
   async function logOut() {
+    const { createClient } = await import("@/lib/supabase/client");
     const supabase = createClient();
     if (supabase) await supabase.auth.signOut();
     setLoggedIn(false);
@@ -60,7 +74,7 @@ export default function AuthNav() {
 
   if (loggedIn === null) {
     return (
-      <nav>
+      <nav aria-label="Primary">
         {navLink("/feed", "Feed", true)}
         {navLink("/alerts", "Alerts", true)}
       </nav>
@@ -68,7 +82,7 @@ export default function AuthNav() {
   }
 
   return (
-    <nav>
+    <nav aria-label="Primary">
       {navLink("/feed", "Feed", true)}
       {navLink("/alerts", "Alerts", true)}
       {loggedIn ? (

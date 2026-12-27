@@ -106,6 +106,7 @@ export default function CommentsSection({
         type="button"
         className="comments-toggle"
         aria-expanded={open}
+        aria-controls={`comments-${postId}`}
         aria-label={`${countLabel} — ${open ? "hide" : "show"} comments`}
         onClick={() => setOpen((v) => !v)}
       >
@@ -114,7 +115,7 @@ export default function CommentsSection({
       </button>
 
       {open && (
-        <div className="comments-thread">
+        <div className="comments-thread" id={`comments-${postId}`}>
           {comments.length === 0 ? (
             <p className="stub-note">No comments yet. Say something nice.</p>
           ) : (
@@ -168,7 +169,7 @@ export default function CommentsSection({
               conversation.
             </p>
           )}
-          {error && <p className="form-note">{error}</p>}
+          {error && <p className="form-note" role="alert">{error}</p>}
         </div>
       )}
     </div>

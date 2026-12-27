@@ -158,13 +158,13 @@ export default function ReminderForm({
           placeholder="Vet name, dosage, bring records…"
         />
       </label>
-      {error && <p className="form-error">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
       <div className="reminder-form-actions">
         <button type="submit" className="primary" disabled={busy}>
           {busy ? "Saving…" : existing ? "Save changes" : "Add reminder"}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel}>Cancel</button>
+          <button type="button" className="button-ghost" onClick={onCancel}>Cancel</button>
         )}
       </div>
     </form>

@@ -23,7 +23,7 @@ export default function PetCard({
     <>
       {pet.photo_url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={pet.photo_url} alt="" className="pet-avatar" />
+        <img src={pet.photo_url} alt="" loading="lazy" decoding="async" className="pet-avatar" />
       ) : (
         <div className="pet-avatar pet-avatar-placeholder" aria-hidden="true">
           <PawMark size={30} />
@@ -38,7 +38,15 @@ export default function PetCard({
           <strong>{pet.name}</strong>
         </Link>
         <div className="stub-note">
-          {[pet.breed, pet.species, pet.city].filter(Boolean).join(" · ")}
+          {[
+            pet.breed,
+            pet.species
+              ? pet.species[0].toUpperCase() + pet.species.slice(1)
+              : null,
+            pet.city,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </div>
         {showBio && pet.bio && <p>{pet.bio}</p>}
       </div>

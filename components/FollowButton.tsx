@@ -88,7 +88,7 @@ export default function FollowButton({
         {state.following ? "Following" : `Follow ${petName}`}
       </button>
       <span className="follower-count">{followerLabel}</span>
-      {error && <span className="form-note">{error}</span>}
+      {error && <span className="form-note" role="alert">{error}</span>}
     </div>
   );
 }

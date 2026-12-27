@@ -40,10 +40,11 @@ export default async function RemindersPage() {
     );
   }
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("health_reminders")
     .select("*, pet:pets(id, name, photo_url)")
-    .order("due_date", { ascending: true });
+    .order("due_date", { ascending: true })
+    .limit(100);
   const reminders = (data ?? []) as unknown as ReminderWithPet[];
 
   return (
@@ -53,7 +54,14 @@ export default async function RemindersPage() {
         Vaccinations, medications, and vet visits for your pets — only you
         can see these.
       </p>
-      <RemindersBoard initialReminders={reminders} />
+      {error ? (
+        <p className="form-error" role="alert">
+          Couldn&apos;t load reminders right now. Please refresh in a
+          moment.
+        </p>
+      ) : (
+        <RemindersBoard initialReminders={reminders} />
+      )}
     </>
   );
 }

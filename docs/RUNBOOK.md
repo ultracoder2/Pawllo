@@ -40,13 +40,31 @@ https://pawllo.vercel.app. Env vars are set in Vercel project settings
 
 Muse pushes via snapshot commits (no local git remote workflow);
 sync record: `~/workspace/pawllo.muse-github-snapshot-sync.json`.
+GitHub approval may be required for the push — if it times out,
+nothing was pushed; retry the snapshot.
 
-## Google sign-in setup (one-time, owner only)
+### Redeploy / verify procedure
 
-The "Continue with Google" button is in the code, but Google OAuth
-needs a client ID/secret that only the account owner can create.
-Until this is done the button shows "Google sign-in isn't switched
-on yet — use the email link below" (magic link keeps working).
+1. `npm test` green and `npm run build` green locally first (TDD rule).
+2. Push to `main` (snapshot) → Vercel auto-deploys. Env-var changes
+   need a redeploy to take effect (Deployments → Redeploy, or any push).
+3. Verify live: `https://pawllo.vercel.app/` and `/feed`, `/alerts`,
+   `/privacy`, `/terms` return 200; check the new CSS/JS is served
+   (hard-refresh; service worker cache name in `/sw.js` — currently
+   `pawllo-v3`).
+4. If users see stale UI after a deploy, the service worker is the
+   usual suspect: bump `CACHE` in `public/sw.js` (e.g. `pawllo-v4`)
+   and push — old caches are deleted on activate. Cache-first applies
+   only to `/_next/static`, icons, fonts/images; RSC, `/api/` and
+   Supabase are never cached.
+
+## Google sign-in setup — ✅ DONE Dec 27, 2026
+
+Google sign-in is **live and published**: Google Cloud project Pawllo,
+consent screen branded (privacy/terms URLs), External **In
+production**, provider enabled in Supabase. Steps kept for reference /
+re-creating the client. (Before this, the button showed "Google
+sign-in isn't switched on yet" and magic link was the only route.)
 
 1. **Google Cloud Console** (console.cloud.google.com) → create/select
    a project → **APIs & Services → OAuth consent screen**: External,
@@ -70,11 +88,13 @@ on yet — use the email link below" (magic link keeps working).
 6. Test: pawllo.vercel.app/login → Continue with Google → lands on
    /my-pets; first login seeds display name from the Google account.
 
-## Push notifications setup (one-time, owner only)
+## Push notifications setup — ✅ DONE Dec 27, 2026
 
-Code shipped Dec 25, 2026. Until these steps are done the /alerts card
-shows "isn't switched on yet" (or a save error) and sending no-ops —
-nothing breaks.
+Push is **live and tested**: Supabase resumed, push SQL run
+successfully, VAPID vars set in Vercel Production + Preview,
+redeployed, Arun verified a real notification. Steps kept for
+reference (e.g. rotating VAPID keys — public/private must match, and
+existing subscriptions die on rotation).
 
 1. **Unpause Supabase if needed:** free projects pause after ~1 week
    idle (alerts page showing "Couldn't load alerts: fetch failed" is
@@ -126,6 +146,8 @@ nothing breaks.
 | Push card says "isn't switched on yet" | VAPID env vars missing in Vercel (or no redeploy since adding) | Push notifications setup steps 3–4 above |
 | Turn on alerts fails saving subscription | Push SQL block not run yet | Push notifications setup step 2 above |
 | Free Supabase project paused | Free projects pause after ~1 week of inactivity | Unpause from the Supabase dashboard |
+| Magic link fails / `429` email rate limit | Supabase free-tier auth email cap (~2/hour) | Wait an hour, use Google sign-in, or set up custom SMTP (Supabase → Auth → SMTP) — recommended before marketing |
+| Stale UI / old CSS after deploy | Service worker cache | Bump `CACHE` name in `public/sw.js` and push; hard-refresh |
 
 ## Security rules
 

@@ -93,7 +93,7 @@ export default function LikeButton({
         <HeartIcon filled={state.liked} />
         <span>{formatCount(state.count)}</span>
       </button>
-      {error && <span className="form-note">{error}</span>}
+      {error && <span className="form-note" role="alert">{error}</span>}
     </span>
   );
 }

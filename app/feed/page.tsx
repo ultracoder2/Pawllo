@@ -29,15 +29,19 @@ export default async function FeedPage() {
     );
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { data, error } = await supabase
-    .from("posts")
-    .select("*, pets(id, name, photo_url, breed, city)")
-    .order("created_at", { ascending: false })
-    .limit(30);
+  const [
+    {
+      data: { user },
+    },
+    { data, error },
+  ] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase
+      .from("posts")
+      .select("*, pets(id, name, photo_url, breed, city)")
+      .order("created_at", { ascending: false })
+      .limit(30),
+  ]);
 
   const posts = (data ?? []) as FeedPost[];
   const social = await fetchPostSocial(

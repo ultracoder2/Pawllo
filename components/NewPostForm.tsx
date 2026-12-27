@@ -113,7 +113,7 @@ export default function NewPostForm({
       <button type="submit" className="primary" disabled={status === "posting"}>
         {status === "posting" ? "Posting…" : `Post as ${petName}`}
       </button>
-      {error && <p className="form-note">{error}</p>}
+      {error && <p className="form-note" role="alert">{error}</p>}
     </form>
   );
 }

@@ -255,7 +255,7 @@ export default function NewPetPage() {
         <button type="submit" className="primary" disabled={status === "saving"}>
           {status === "saving" ? "Creating…" : "Create pet profile"}
         </button>
-        {error && <p className="form-note">{error}</p>}
+        {error && <p className="form-note" role="alert">{error}</p>}
       </form>
     </div>
   );

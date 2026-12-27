@@ -56,6 +56,7 @@ export default function WaitlistForm() {
         <button
           type="button"
           className={hasPet ? "toggle active" : "toggle"}
+          aria-pressed={hasPet}
           onClick={() => setHasPet(true)}
         >
           I have a pet
@@ -63,6 +64,7 @@ export default function WaitlistForm() {
         <button
           type="button"
           className={!hasPet ? "toggle active" : "toggle"}
+          aria-pressed={!hasPet}
           onClick={() => setHasPet(false)}
         >
           I just love pets
@@ -113,7 +115,7 @@ export default function WaitlistForm() {
         </p>
       )}
       {status === "error" && (
-        <p className="form-note">Something went wrong. Please try again.</p>
+        <p className="form-note" role="alert">Something went wrong. Please try again.</p>
       )}
     </form>
   );

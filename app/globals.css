@@ -11,7 +11,10 @@
   --ink: #33302a;
   --muted: #5d5546; /* darkened for AA contrast on cream/white */
   --border: #f0e2cb;
-  --accent: #ff7a59; /* coral */
+  --accent: #ff7a59; /* coral — decorative only (2.57:1 on white) */
+  --accent-strong: #c2410c; /* coral darkened for AA text/buttons (5.18:1 white, 4.87:1 cream) */
+  --accent-strong-dark: #9a3412;
+  --pink-strong: #c22e60; /* pink darkened for AA sticker text (5.45:1) */
   --amber: #ffb340;
   --pink: #ff5d8f;
   --shadow: 0 1px 2px rgba(15, 94, 92, 0.05), 0 12px 32px -16px rgba(15, 94, 92, 0.16);
@@ -512,9 +515,9 @@ button.primary,
   justify-content: center;
   min-height: 52px;
   padding: 0.9rem 1.8rem;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-strong);
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: #fff;
   font: inherit;
   font-weight: 600;
@@ -527,8 +530,8 @@ button.primary,
 
 button.primary:hover,
 .button-link:hover {
-  background: #f06543;
-  border-color: #f06543;
+  background: var(--accent-strong-dark);
+  border-color: var(--accent-strong-dark);
 }
 
 button.primary:active,
@@ -565,6 +568,13 @@ button.primary:disabled {
 .form-note {
   margin: 0;
   color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.form-error {
+  margin: 0.5rem 0 0;
+  color: var(--danger-dark, #8c1d18);
+  font-weight: 600;
   font-size: 0.92rem;
 }
 
@@ -797,10 +807,10 @@ code {
   white-space: nowrap;
 }
 
-.sticker-coral { background: var(--accent); }
+.sticker-coral { background: var(--accent-strong); }
 .sticker-teal { background: var(--forest); }
 .sticker-amber { background: var(--amber); color: #5b3a00; }
-.sticker-pink { background: var(--pink); }
+.sticker-pink { background: var(--pink-strong); }
 
 .hero-stickers {
   display: flex;
@@ -863,8 +873,8 @@ code {
   font: inherit; font-weight: 700; color: var(--muted, #7a6a55);
   cursor: pointer; text-decoration: none;
 }
-.like-button:hover, .comments-toggle:hover { color: var(--accent, #ff7a59); }
-.like-button-active { color: var(--pink, #ff5d8f); }
+.like-button:hover, .comments-toggle:hover { color: var(--accent-strong); }
+.like-button-active { color: var(--pink-strong); }
 .like-button:disabled { opacity: 0.6; cursor: default; }
 .comments { flex: 1; min-width: 200px; }
 .comments-thread { margin-top: 0.6rem; }
@@ -880,7 +890,7 @@ code {
   margin-left: auto; background: none; border: none;
   padding: 0.6rem 0.4rem; min-height: 44px;
   font: inherit; font-size: 0.82rem; font-weight: 700;
-  color: var(--accent, #ff7a59); cursor: pointer;
+  color: var(--accent-strong); cursor: pointer;
 }
 .comment-form label { font-weight: 700; display: block; margin-bottom: 0.35rem; }
 .comment-form-row { display: flex; gap: 0.6rem; }
@@ -912,7 +922,7 @@ code {
 .reminder-done { border-left-color: var(--muted, #7a7263); opacity: 0.75; }
 .reminder-main { display: flex; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
 .reminder-due { font-weight: 800; }
-.reminder-due-overdue { color: var(--accent, #ff7a59); }
+.reminder-due-overdue { color: var(--accent-strong); }
 .reminder-due-today, .reminder-due-week { color: #b97a00; }
 .reminder-due-upcoming { color: var(--forest, #0f5e5c); }
 .reminder-due-done { color: var(--muted, #7a7263); }
@@ -930,7 +940,7 @@ code {
   padding: 0.55rem 0.9rem; min-height: 44px; font-weight: 800; cursor: pointer;
 }
 .reminder-group-heading { margin-top: 1.6rem; }
-.reminder-group-overdue { color: var(--accent, #ff7a59); }
+.reminder-group-overdue { color: var(--accent-strong); }
 .reminder-group-today, .reminder-group-week { color: #b97a00; }
 .reminder-group-later { color: var(--forest, #0f5e5c); }
 
@@ -996,7 +1006,7 @@ code {
 }
 
 @media (max-width: 400px) {
-  .hero-stickers { gap: 0.35rem; flex-wrap: nowrap; }
+  .hero-stickers { gap: 0.35rem; flex-wrap: wrap; }
   .hero-stickers .sticker-badge { font-size: 0.7rem; padding: 0.22rem 0.55rem; }
   .sticker-badge { font-size: 0.76rem; padding: 0.24rem 0.65rem; }
   .toggle { font-size: 0.88rem; padding: 0.6rem 0.3rem; }
@@ -1415,7 +1425,7 @@ main > h1 { margin-bottom: 0.75rem; }
 /* Profile hero: photo bleeds, body open */
 .pet-profile { padding: 0 0 1rem; overflow: visible; }
 .pet-profile-body { padding: 1rem 0 0; }
-.pet-meta li { background: var(--forest-soft); border: none; }
+.pet-meta li { background: var(--forest-soft); border: none; text-transform: capitalize; }
 
 /* Landing wedges + hero: open, no boxes */
 .wedge-card { padding: 0.5rem 0 1.25rem; border-bottom: none; }
@@ -1459,4 +1469,79 @@ main > h1 { margin-bottom: 0.75rem; }
 @media (min-width: 721px) {
   .post-photo { border-radius: 12px; }
   .pet-profile-photo { border-radius: 16px; }
+}
+
+/* --- Audit fixes (Dec 27, 2026) --------------------------------------- */
+/* Contrast, tap targets, double dividers, CLS, skip link, boundaries. */
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 50;
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus-visible { top: 0.75rem; }
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--forest);
+  outline-offset: 2px;
+}
+
+/* Tap targets: primary disclosures/links >= 44px */
+.report-missing summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-strong);
+}
+.alert-card-title h2 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.site-footer { flex-wrap: wrap; }
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.25rem;
+}
+
+/* No double divider where a section card ends with a pet row */
+.card > .pet-row:last-child { border-bottom: none; }
+main > .card:last-child,
+main > .post-card:last-child { border-bottom: none; }
+
+/* Reserve photo space before load (no layout shift) */
+.post-photo { aspect-ratio: 4 / 5; }
+
+.loading-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+.loading-state .paw-mark { color: var(--forest); opacity: 0.4; }
+
+@media (max-width: 720px) {
+  /* Owner actions: Mark found full-width, Edit/Close share a row —
+     was three ~159x82px blocks squeezed at 360px */
+  .alert-owner-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .alert-owner-actions .primary { grid-column: 1 / -1; }
+  .alert-owner-actions .button-ghost { padding-inline: 0.8rem; }
+  .reminder-actions .button-ghost,
+  .reminder-actions .button-danger-ghost {
+    flex: 1 1 120px;
+    padding-inline: 0.8rem;
+  }
 }

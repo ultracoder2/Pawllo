@@ -54,7 +54,7 @@ export default function AlertCard({
       <div className="alert-card-head">
         {pet?.photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={pet.photo_url} alt={pet.name} className="alert-photo" />
+          <img src={pet.photo_url} alt="" loading="lazy" decoding="async" className="alert-photo" />
         ) : (
           <div className="alert-photo alert-photo-placeholder">
             <PawMark size={36} />
@@ -96,13 +96,15 @@ export default function AlertCard({
         <button
           type="button"
           className="primary"
+          aria-expanded={revealed}
+          aria-controls={`alert-contact-${alert.id}`}
           onClick={() => setRevealed(true)}
         >
           I spotted this pet
         </button>
       )}
       {!found && revealed && (
-        <div className="alert-contact">
+        <div className="alert-contact" id={`alert-contact-${alert.id}`}>
           {links.tel && alert.contact_phone && (
             <a className="button-link" href={links.tel}>
               Call {alert.contact_phone}
@@ -155,7 +157,7 @@ export default function AlertCard({
           onDone={() => setEditing(false)}
         />
       )}
-      {error && <p className="form-note">{error}</p>}
+      {error && <p className="form-note" role="alert">{error}</p>}
     </article>
   );
 }

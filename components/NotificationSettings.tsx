@@ -341,7 +341,7 @@ export default function NotificationSettings({
           your account — then tap Turn on alerts again.
         </p>
       )}
-      {note && <p className="form-note">{note}</p>}
+      {note && <p className="form-note" aria-live="polite">{note}</p>}
     </section>
   );
 }

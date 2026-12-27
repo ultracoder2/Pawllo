@@ -1,9 +1,11 @@
 // Pawllo service worker.
-// Strategy: network-first for pages (always fresh), cache-first for
-// static assets (fast repeat visits + basic offline shell), plus Web
-// Push for missing-pet alerts nearby (payload built in lib/push.ts).
+// Strategy (tightened in the Dec 27, 2026 audit): network-first for
+// pages (always fresh), cache-first ONLY for immutable static assets
+// (/_next/static, icons, fonts), never cache RSC payloads (?_rsc),
+// /api/ routes, or Supabase traffic. Plus Web Push for missing-pet
+// alerts nearby (payload built in lib/push.ts).
 
-const CACHE = "pawllo-v2";
+const CACHE = "pawllo-v3";
 const CORE_ASSETS = ["/", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -31,23 +33,38 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   // Never cache Supabase API/auth traffic.
   if (url.hostname.endsWith(".supabase.co")) return;
+  // Same-origin only from here.
+  if (url.origin !== self.location.origin) return;
+  // Never intercept RSC payloads or API routes — always live.
+  if (url.searchParams.has("_rsc")) return;
+  if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
     // Pages: network first, fall back to cache when offline.
     event.respondWith(
-      fetch(request).catch(() => caches.match(request).then((r) => r || caches.match("/")))
+      fetch(request).catch(() =>
+        caches.match(request).then((r) => r || caches.match("/"))
+      )
     );
     return;
   }
 
-  // Static assets: cache first, then network (and cache the result).
+  const isStatic =
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/icons/") ||
+    /\.(?:woff2?|ttf|otf|png|jpg|jpeg|webp|svg|ico)$/.test(url.pathname);
+  if (!isStatic) return; // everything else: straight to network
+
+  // Static assets: cache first, then network (cache ok responses only).
   event.respondWith(
     caches.match(request).then(
       (cached) =>
         cached ||
         fetch(request).then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
           return response;
         })
     )

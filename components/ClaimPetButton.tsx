@@ -69,7 +69,7 @@ export default function ClaimPetButton({
       >
         {status === "claiming" ? "Claiming…" : `Claim ${petName} — this is my pet`}
       </button>
-      {error && <p className="form-note">{error}</p>}
+      {error && <p className="form-note" role="alert">{error}</p>}
     </div>
   );
 }

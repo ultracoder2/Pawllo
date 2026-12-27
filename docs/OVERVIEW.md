@@ -6,6 +6,21 @@ Tagline: **"Pets get the profile. Humans just hold the phone."**
 Live site: https://pawllo.vercel.app (Vercel, free Hobby plan)
 Repo: https://github.com/ultracoder2/Pawllo (public)
 
+## Status (Dec 27, 2026)
+
+The V1 app is **live and usable end to end**: Google sign-in (published,
+in production) with email magic-link fallback, pet profiles with photo
+posts, likes/comments/follows, health reminders, missing-pet alerts
+with **Web Push switched on and tested**, privacy/terms pages, and an
+installable PWA. Truffle & Waffle are claimed by Arun as pets #1/#2.
+Design is de-boxed (open rows/dividers, Instagram-style feed), and a
+Dec 27 audit batch fixed contrast (AA), tap targets, route boundaries,
+and first-load weight (Supabase deferred out of the layout bundle).
+**224 tests passing.** Next step is not more features: digital
+marketing to get the first **10–20 real users** and feedback (Hamilton
+community showed interest in missing-pet alerts), plus registering
+pawllo.app and a trademark check. See ROADMAP.md.
+
 ## What it is
 
 Pawllo is a pet-only social network: pets have the profiles, owners post
@@ -32,8 +47,9 @@ and health records for a daily habit; shelters as supply; live-call safety
 
 **Truffle** (Chihuahua) and **Waffle** — Arun's dogs in Trenton, NJ — are
 pets #1 and #2, seeded in the database and kept as the founding-pets story
-(confirmed by Arun, Dec 17, 2026). They are claimable by Arun's account
-from the My Pets page.
+(confirmed by Arun, Dec 17, 2026). **Claimed by Arun's account**
+(Dec 2026), so they are owned pets with editable profiles like any
+other.
 
 ## Go-to-market approach
 
@@ -42,6 +58,10 @@ from the My Pets page.
   home page collects waitlist signups while the product is built.
 - **Launch dense, not wide:** Trenton/Hamilton, NJ first — missing-pet
   alerts only work when nearby pet owners are on it.
+- **Next (Dec 27, 2026):** digital marketing for the first 10–20 real
+  users/feedback. Before spending: custom SMTP for auth email (Supabase
+  free tier sends only ~2 auth emails/hour — see RUNBOOK), register
+  pawllo.app, trademark check.
 - Metrics: waitlist signups while building; weekly active users in one
   town after launch.
 

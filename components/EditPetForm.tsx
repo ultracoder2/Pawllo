@@ -216,7 +216,7 @@ export default function EditPetForm({ pet }: { pet: Pet }) {
       <p className="form-note">
         <Link href={`/pets/${pet.id}`}>Cancel — back to {pet.name}</Link>
       </p>
-      {error && <p className="form-note">{error}</p>}
+      {error && <p className="form-note" role="alert">{error}</p>}
     </form>
   );
 }

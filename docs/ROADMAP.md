@@ -1,6 +1,6 @@
 # Pawllo — Roadmap
 
-Status as of Dec 25, 2026. Live: https://pawllo.vercel.app
+Status as of Dec 27, 2026. Live: https://pawllo.vercel.app — **224 tests passing.**
 
 ## Done
 
@@ -43,29 +43,59 @@ Status as of Dec 25, 2026. Live: https://pawllo.vercel.app
       Unowned seed pets cannot be deleted until claimed (RLS).
       **115 tests passing.**
 
-- [x] **Push notifications** (Dec 25, 2026, code complete): PWA install
-      banner (beforeinstallprompt + iOS guidance, 30-day dismiss), paw
-      icons, Web Push opt-in card on /alerts (city/approx location,
-      10/25/50 km radius, default 25), `push_subscriptions` table with
-      own-row RLS, service-worker push/notificationclick, VAPID sending
-      route (`/api/push/notify-alert`) triggered on report-missing,
-      one blast per alert, expired-subscription cleanup. **162 tests.**
-      ⚠️ Goes live for users only after owner setup: run the push block
-      in `supabase/schema.sql`, set VAPID env vars in Vercel, unpause
-      Supabase if paused (RUNBOOK "Push notifications setup").
-      Google OAuth deferred by Arun Dec 25 until after push.
+- [x] **Push notifications** (built Dec 25, 2026; **switched ON and
+      tested Dec 27, 2026**): PWA install banner, paw icons, Web Push
+      opt-in card on /alerts (city/approx location, 10/25/50 km radius,
+      default 25), `push_subscriptions` own-row RLS, service-worker
+      push/notificationclick, VAPID sending route, one blast per alert,
+      reporter excluded, expired-subscription cleanup. Supabase resumed,
+      push SQL run, VAPID set in Vercel Prod+Preview, redeployed, Arun
+      verified a real notification.
+- [x] **Google sign-in published** (Dec 27, 2026): Google Cloud project
+      Pawllo, consent screen branded, External **In production**;
+      `/privacy` + `/terms` live; magic link fallback (free-tier email
+      ~2/hour — custom SMTP recommended before marketing).
+- [x] **De-box redesign** (Dec 27, 2026): open rows/dividers instead of
+      cards, edge-to-edge feed media; Android overflow fixes (+11
+      layout tests); whole pet card clickable.
+- [x] **Edit pet** (Dec 27, 2026) + **Truffle & Waffle claimed by Arun**.
+- [x] **Audit fixes** (Dec 27, 2026): AA coral contrast, hero-sticker
+      wrap, styled reminder buttons, alert owner-action grid, tap
+      targets, loading/error/not-found boundaries, aria wiring,
+      friendly query errors, Supabase deferred out of layout bundle,
+      lazy images + aspect-ratio, query caps, parallel fetches,
+      service worker `pawllo-v3`. **224 tests.**
 
 ## In progress
 
-- Nothing in progress; next feature below.
+- Nothing in progress; marketing is next, not features.
 
 ## Next (in order)
 
-1. **Live playdate calls** (wedge #2, money) — scheduled video calls for
-   non-owners; needs verified owners, scheduled windows, report/block
-   from day one. Heaviest build; after basics prove out.
-2. **Payments + toy gifting** — paid calls and gifting margin.
-3. **Marketplace / vets / product reviews** — only at scale; commissions.
+1. **Digital marketing → first 10–20 real users + feedback**
+   (Hamilton/Trenton dense launch; missing-pet alerts are the hook —
+   Hamilton community already showed interest). Nothing spent without
+   Arun's budget approval.
+2. **Custom SMTP** for auth email before marketing (Supabase free tier
+   ~2 auth emails/hour; magic links will 429 under any real traffic).
+3. **Register pawllo.app + trademark check** (below), attach domain.
+4. **Live playdate calls** (wedge #2, money) — deferred until basics
+   prove out with real users; needs verified owners, scheduled
+   windows, report/block from day one.
+5. **Payments + toy gifting**, then **marketplace / vets / reviews** —
+   only at scale.
+
+## Recommendations (audit, Dec 27, 2026 — not yet scheduled)
+
+- `next/image` migration + resize/compress uploads at ingest
+  (currently raw `<img>`, lazy + aspect-ratio only).
+- Feed pagination (cursor) + lazy comment loading.
+- CSS consolidation (~36 duplicate selectors from layered passes).
+- Cap form column width on desktop; reconsider notify-card placement
+  on /alerts; a consistent button-width rule.
+- Dark mode.
+- Generated Supabase types (`supabase gen types`) instead of hand types.
+- Custom SMTP (also Next #2 above).
 
 ## Admin / launch checklist
 
@@ -75,7 +105,7 @@ Status as of Dec 25, 2026. Live: https://pawllo.vercel.app
 - [ ] Attach pawllo.app to Vercel + update Supabase Auth URLs
 - [ ] Decide repo visibility (currently public)
 - [x] PWA icons (generated Dec 25, 2026 — paw on teal, `public/icons/`)
-- [ ] Claim Truffle & Waffle + post their first photos (first real content)
+- [x] Claim Truffle & Waffle (done Dec 2026); first real posts still welcome
 - [ ] Launch dense: Trenton/Hamilton, NJ
 
 ## Metrics

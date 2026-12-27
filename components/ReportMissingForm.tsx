@@ -212,7 +212,7 @@ export default function ReportMissingForm({
             ? "Save alert changes"
             : `Report ${petName} missing`}
       </button>
-      {error && <p className="form-note">{error}</p>}
+      {error && <p className="form-note" role="alert">{error}</p>}
     </form>
   );
 }

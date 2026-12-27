@@ -127,7 +127,7 @@ export default function LoginPage() {
               ? "Taking you to Google…"
               : "Continue with Google"}
           </button>
-          {googleError && <p className="form-note">{googleError}</p>}
+          {googleError && <p className="form-note" role="alert">{googleError}</p>}
           <div className="auth-divider" aria-hidden="true">
             <span>or</span>
           </div>
@@ -157,7 +157,7 @@ export default function LoginPage() {
               </p>
             )}
             {status === "error" && (
-              <p className="form-note">Couldn&apos;t send the link. Try again.</p>
+              <p className="form-note" role="alert">Couldn&apos;t send the link. Try again.</p>
             )}
           </form>
         </>

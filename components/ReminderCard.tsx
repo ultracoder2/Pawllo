@@ -104,17 +104,17 @@ export default function ReminderCard({
         {reminder.recurrence !== "none" && ` · repeats ${reminder.recurrence}`}
       </p>
       {reminder.notes && <p className="reminder-notes">{reminder.notes}</p>}
-      {error && <p className="form-error">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
       <div className="reminder-actions">
         {!reminder.done && (
           <button type="button" className="primary" onClick={markDone} disabled={busy}>
             Mark done
           </button>
         )}
-        <button type="button" onClick={() => setEditing(true)} disabled={busy}>
+        <button type="button" className="button-ghost" onClick={() => setEditing(true)} disabled={busy}>
           Edit
         </button>
-        <button type="button" onClick={remove} disabled={busy}>
+        <button type="button" className="button-danger-ghost" onClick={remove} disabled={busy}>
           Delete
         </button>
       </div>

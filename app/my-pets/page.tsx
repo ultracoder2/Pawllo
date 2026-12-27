@@ -57,7 +57,7 @@ export default async function MyPetsPage({
 
   const [
     { data: profileData },
-    { data: petsData },
+    { data: petsData, error: petsError },
     { data: unownedData },
     { data: followingData },
   ] = await Promise.all([
@@ -66,17 +66,20 @@ export default async function MyPetsPage({
         .from("pets")
         .select("*")
         .eq("owner_id", user.id)
-        .order("created_at", { ascending: true }),
+        .order("created_at", { ascending: true })
+        .limit(100),
       supabase
         .from("pets")
         .select("*")
         .is("owner_id", null)
-        .order("created_at", { ascending: true }),
+        .order("created_at", { ascending: true })
+        .limit(100),
       supabase
         .from("follows")
         .select("pet_id, pets(*)")
         .eq("follower_id", user.id)
-        .order("created_at", { ascending: false }),
+        .order("created_at", { ascending: false })
+        .limit(100),
     ]);
 
   const profile = profileData as Profile | null;
@@ -91,6 +94,13 @@ export default async function MyPetsPage({
   return (
     <>
       <h1>My pets</h1>
+
+      {petsError && (
+        <p className="form-error" role="alert">
+          Couldn&apos;t load your pets right now. Please refresh in a
+          moment — your pets are safe, this is just a loading hiccup.
+        </p>
+      )}
 
       {deletedName && (
         <section className="card notice-banner" role="status">

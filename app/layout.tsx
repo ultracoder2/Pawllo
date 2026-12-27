@@ -30,6 +30,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${nunito.variable} ${baloo.variable}`}>
       <body>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <header className="site-header">
           <Link href="/" className="logo">
             <PawMark size={24} />
@@ -37,7 +40,7 @@ export default function RootLayout({
           </Link>
           <AuthNav />
         </header>
-        <main>{children}</main>
+        <main id="main">{children}</main>
         <footer className="site-footer">
           <PawMark size={15} />
           <span>

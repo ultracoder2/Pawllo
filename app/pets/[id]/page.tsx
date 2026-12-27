@@ -53,21 +53,24 @@ export default async function PetPage({
   const isOwner = !!user && p.owner_id === user.id;
   const isUnowned = p.owner_id === null;
 
-  const { data: postsData } = await supabase
-    .from("posts")
-    .select("*")
-    .eq("pet_id", id)
-    .order("created_at", { ascending: false });
+  const [{ data: postsData, error: postsError }, { data: activeAlertData }] =
+    await Promise.all([
+      supabase
+        .from("posts")
+        .select("*")
+        .eq("pet_id", id)
+        .order("created_at", { ascending: false })
+        .limit(30),
+      supabase
+        .from("missing_alerts")
+        .select("*")
+        .eq("pet_id", id)
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
   const posts = (postsData ?? []) as Post[];
-
-  const { data: activeAlertData } = await supabase
-    .from("missing_alerts")
-    .select("*")
-    .eq("pet_id", id)
-    .eq("status", "active")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
   const [{ count: followerCount }, followRow, social] = await Promise.all([
     supabase
       .from("follows")
@@ -92,6 +95,7 @@ export default async function PetPage({
         .select("*")
         .eq("pet_id", id)
         .order("due_date", { ascending: true })
+        .limit(100)
     : { data: null };
   const reminders = (remindersData ?? []) as HealthReminder[];
 
@@ -193,7 +197,12 @@ export default async function PetPage({
         </div>
       )}
 
-      {posts.length === 0 ? (
+      {postsError ? (
+        <p className="form-error" role="alert">
+          Couldn&apos;t load {p.name}&apos;s posts right now. Please
+          refresh in a moment.
+        </p>
+      ) : posts.length === 0 ? (
         <p className="stub-note">
           No posts yet{isOwner ? " — make the first one above." : "."}
         </p>

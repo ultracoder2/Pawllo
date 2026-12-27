@@ -170,3 +170,47 @@ Format: date, decision, why, alternatives rejected.
   unnecessary); notifying all users regardless of distance (spam);
   asking notification permission on page load (dark pattern, browsers
   punish it).
+
+## 2026-12-27 — De-boxed design (Arun's call)
+
+- **Decision:** Remove the card boxes. Feed/posts, pet rows, alerts and
+  reminders become open rows separated by hairline dividers; feed media
+  goes edge-to-edge on mobile (Instagram-style flow: header → media →
+  actions → caption). Slim containers remain only where a boundary aids
+  reading/action: login, legal, danger zone, notice banner. Warm & Cozy
+  colors + Playful Pop sticker badges unchanged.
+- **Why:** Arun: "A lot of space going because of those boxes...
+  Instagram removed that. Feed and everything should be without boxes."
+  Also fixed the same day: Android overflow (grid/flex min-width,
+  long-word wrapping, 11 layout tests) and whole-pet-card click.
+
+## 2026-12-27 — Google sign-in published + privacy/terms live
+
+- **Decision:** Publish the Google OAuth consent screen (project
+  Pawllo, External, **In production**) with branding pointing at live
+  `/privacy` and `/terms` pages, so anyone can sign in with Google —
+  no test-user allowlist. Magic link stays as fallback.
+- **Caveat:** Supabase free-tier auth email is ~2/hour; custom SMTP is
+  recommended before marketing so magic links don't rate-limit (429).
+
+## 2026-12-27 — Push notifications switched on
+
+- **Done:** Supabase resumed (was paused), push SQL block run
+  successfully, VAPID env vars set in Vercel Production + Preview,
+  redeployed, Arun tested a real push end to end — it works.
+- **Rules kept:** opt-in + browser permission required, reporter
+  excluded from their own blast, one blast per alert.
+
+## 2026-12-27 — Audit batch: AA contrast + defer Supabase
+
+- **Decision:** Fix the clear-cut audit findings; opinionated/big items
+  become recommendations (ROADMAP). Filled coral darkened to
+  `--accent-strong` #c2410c (white text 5.18:1, passes AA; old coral
+  2.57:1 kept only as decoration). Supabase client dynamically imported
+  in `AuthNav` so it leaves every page's critical bundle. Lazy images +
+  aspect-ratio (no CLS), query caps, parallel fetches, friendly error
+  surfacing, route boundaries (loading/error/not-found), aria wiring,
+  service worker tightened to `pawllo-v3`.
+- **Rejected for now:** full `next/image` migration, feed pagination,
+  CSS consolidation, dark mode — listed as recommendations instead of
+  bundling risk into a marketing-ready build. **224 tests.**
