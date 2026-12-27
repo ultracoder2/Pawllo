@@ -1,6 +1,6 @@
 # Pawllo — Roadmap
 
-Status as of Dec 27, 2026. Live: https://pawllo.vercel.app — **224 tests passing.**
+Status as of Dec 27, 2026. Live: https://pawllo.vercel.app — **234 tests passing.**
 
 ## Done
 
@@ -85,17 +85,24 @@ Status as of Dec 27, 2026. Live: https://pawllo.vercel.app — **224 tests passi
 5. **Payments + toy gifting**, then **marketplace / vets / reviews** —
    only at scale.
 
-## Recommendations (audit, Dec 27, 2026 — not yet scheduled)
+## Recommendations (audit, Dec 27, 2026 — implemented same day)
 
-- `next/image` migration + resize/compress uploads at ingest
-  (currently raw `<img>`, lazy + aspect-ratio only).
-- Feed pagination (cursor) + lazy comment loading.
-- CSS consolidation (~36 duplicate selectors from layered passes).
-- Cap form column width on desktop; reconsider notify-card placement
-  on /alerts; a consistent button-width rule.
-- Dark mode.
-- Generated Supabase types (`supabase gen types`) instead of hand types.
-- Custom SMTP (also Next #2 above).
+- [x] `next/image` for remote pet/post/profile/hero photos (blob
+      previews stay `<img>`); uploads resized/compressed client-side
+      (max 1600px, JPEG 0.82) before Storage.
+- [x] Feed cursor pagination (`?before=`, 10/page, Load more) +
+      comments lazy-load on thread expand (counts only up front).
+- [x] CSS consolidation (adjacent duplicates merged; layered
+      overrides kept where cascade order matters).
+- [x] Form column capped 560px; alerts render before notify opt-in;
+      consistent button min-width.
+- [x] Dark mode (`prefers-color-scheme`) + `prefers-reduced-motion`.
+- [x] Root `loading.tsx` removed — it flashed "Loading…" on every
+      navigation (Arun feedback); navigation is instant again.
+- [ ] Generated Supabase types — needs Supabase CLI + project access
+      token from Arun; hand types in `lib/types.ts` meanwhile.
+- [ ] Custom SMTP (also Next #2 above) — blocked on Arun choosing a
+      provider/account; exact Resend steps in RUNBOOK.
 
 ## Admin / launch checklist
 

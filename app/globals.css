@@ -621,9 +621,6 @@ code {
   width: 100%;
   border-radius: 16px;
   display: block;
-}
-
-.post-photo {
   max-height: 560px;
   object-fit: cover;
   background: var(--forest-soft);
@@ -1544,4 +1541,52 @@ main > .post-card:last-child { border-bottom: none; }
     flex: 1 1 120px;
     padding-inline: 0.8rem;
   }
+}
+
+/* --- Audit recommendations (Dec 27, 2026) ------------------------------ */
+/* Desktop form column cap + consistent button width */
+.waitlist-form, .reminder-form, .alert-form { max-width: 560px; }
+.primary, .button-link {
+  min-width: min(160px, 100%);
+  text-align: center;
+  justify-content: center;
+}
+.feed-more { text-align: center; padding: 1rem 0 2rem; }
+
+/* Dark mode: Warm & Cozy after dark — deep teal-brown, cream ink, AA */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171512;
+    --surface: #221f1a;
+    --forest: #5ec8bd;
+    --forest-dark: #a7e8df;
+    --forest-soft: #173b38;
+    --ink: #f5ead6;
+    --muted: #cbbfa8;
+    --border: #3d372c;
+    --accent-strong: #e0653a;
+    --accent-strong-dark: #c2410c;
+    --pink-strong: #e85d8f;
+    --shadow: none;
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  .site-header { background: rgba(23,21,18,.92); border-bottom-color: var(--border); }
+  .mobile-nav { background: rgba(34,31,26,.95); }
+  input, select, textarea { background: var(--surface); color: var(--ink); border-color: var(--border); }
+  .card, .auth-card, .legal-card, .notify-card { background: transparent; }
+  .alert-photo-placeholder, .pet-avatar-placeholder { background: var(--forest-soft); }
+  a { color: var(--forest); }
+  .primary, .button-link { color: #fff; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .sticker { transform: none !important; }
 }

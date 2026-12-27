@@ -4,17 +4,18 @@ import type { Pet, Post } from "@/lib/types";
 import PawMark from "@/components/PawMark";
 import PostCard from "@/components/PostCard";
 import { fetchPostSocial } from "@/lib/social-queries";
+import { FEED_PAGE_SIZE, nextCursor } from "@/lib/feed-pagination";
 
 // /feed — the pet photo feed (V1 core).
 //
-// Likes + comments are live. TODO: pagination (cursor on created_at)
-// once there are real posts.
+// Cursor pagination on created_at (?before=), comments lazy-load.
 
 type FeedPost = Post & {
   pets: Pick<Pet, "id" | "name" | "photo_url" | "breed" | "city"> | null;
 };
 
-export default async function FeedPage() {
+export default async function FeedPage({searchParams}:{searchParams:Promise<{before?:string}>}) {
+  const { before } = await searchParams;
   const supabase = await createClient();
 
   if (!supabase) {
@@ -29,21 +30,21 @@ export default async function FeedPage() {
     );
   }
 
-  const [
-    {
-      data: { user },
-    },
-    { data, error },
-  ] = await Promise.all([
+  let query = supabase
+    .from("posts")
+    .select("*, pets(id, name, photo_url, breed, city)")
+    .order("created_at", { ascending: false })
+    .limit(FEED_PAGE_SIZE + 1);
+  if (before) query = query.lt("created_at", before);
+  const [{ data: { user } }, { data, error }] = await Promise.all([
     supabase.auth.getUser(),
-    supabase
-      .from("posts")
-      .select("*, pets(id, name, photo_url, breed, city)")
-      .order("created_at", { ascending: false })
-      .limit(30),
+    query,
   ]);
 
-  const posts = (data ?? []) as FeedPost[];
+  const all = (data ?? []) as FeedPost[];
+  const hasMore = all.length > FEED_PAGE_SIZE;
+  const posts = all.slice(0, FEED_PAGE_SIZE);
+  const cursor = nextCursor(posts);
   const social = await fetchPostSocial(
     supabase,
     posts.map((p) => p.id),
@@ -97,9 +98,15 @@ export default async function FeedPage() {
               commentCount: 0,
             }
           }
-          comments={social.commentsByPost[post.id] ?? []}
         />
       ))}
+      {hasMore && cursor && (
+        <p className="feed-more">
+          <Link href={`/feed?before=${encodeURIComponent(cursor)}`} className="button-link">
+            Load more
+          </Link>
+        </p>
+      )}
     </>
   );
 }

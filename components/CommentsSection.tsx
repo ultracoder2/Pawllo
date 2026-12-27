@@ -37,20 +37,23 @@ export default function CommentsSection({
   postId,
   userId,
   initialComments,
+  commentCount,
 }: {
   postId: string;
   userId: string | null;
-  initialComments: CommentWithAuthor[];
+  initialComments?: CommentWithAuthor[];
+  commentCount?: number;
 }) {
   const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState(initialComments !== undefined);
   const [comments, setComments] = useState(() =>
-    sortCommentsOldest(initialComments)
+    sortCommentsOldest(initialComments ?? [])
   );
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const count = comments.length;
+  const count = loaded ? comments.length : (commentCount ?? comments.length);
   const countLabel = `${formatCount(count)} comment${count === 1 ? "" : "s"}`;
 
   async function submit(event: React.FormEvent) {
@@ -108,7 +111,21 @@ export default function CommentsSection({
         aria-expanded={open}
         aria-controls={`comments-${postId}`}
         aria-label={`${countLabel} — ${open ? "hide" : "show"} comments`}
-        onClick={() => setOpen((v) => !v)}
+        onClick={async () => {
+          const next = !open;
+          setOpen(next);
+          if (next && !loaded) {
+            const supabase = createClient();
+            if (!supabase) return;
+            const { data } = await supabase
+              .from("comments")
+              .select("*, author:profiles(display_name)")
+              .eq("post_id", postId)
+              .order("created_at", { ascending: true });
+            setComments(sortCommentsOldest((data ?? []) as CommentWithAuthor[]));
+            setLoaded(true);
+          }
+        }}
       >
         <CommentIcon />
         <span>{countLabel}</span>

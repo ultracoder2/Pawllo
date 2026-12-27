@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -53,8 +54,7 @@ export default function AlertCard({
     <article className={`card alert-card${found ? " alert-found" : ""}`}>
       <div className="alert-card-head">
         {pet?.photo_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={pet.photo_url} alt="" loading="lazy" decoding="async" className="alert-photo" />
+            <Image src={pet.photo_url} alt="" width={192} height={192} sizes="96px" className="alert-photo" />
         ) : (
           <div className="alert-photo alert-photo-placeholder">
             <PawMark size={36} />

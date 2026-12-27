@@ -1,4 +1,5 @@
 import WaitlistForm from "@/components/WaitlistForm";
+import Image from "next/image";
 import PawMark from "@/components/PawMark";
 import StickerBadge from "@/components/StickerBadge";
 
@@ -18,11 +19,7 @@ export default function HomePage() {
           and be there when it opens in your city.
         </p>
         <figure className="hero-photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=1400&auto=format&fit=crop"
-            alt="A happy dog smiling at the camera"
-          />
+              <Image src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=1400&auto=format&fit=crop" alt="A happy dog smiling at the camera" width={1400} height={900} sizes="(max-width: 820px) 100vw, 820px" priority />
           <figcaption>
             <PawMark size={15} />
             Truffle &amp; Waffle are pets #1 and #2. Yours could be next.

@@ -92,7 +92,6 @@ describe("PostCard Instagram order", () => {
         showHeader
         userId={null}
         social={{ likeCount: 2, likedByViewer: false, commentCount: 0 }}
-        comments={[]}
       />
     );
     const article = container.querySelector("article.post-card")!;

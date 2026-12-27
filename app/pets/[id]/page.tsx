@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ClaimPetButton from "@/components/ClaimPetButton";
@@ -107,8 +108,7 @@ export default async function PetPage({
     <>
       <div className="card pet-profile">
         {p.photo_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.photo_url} alt={p.name} className="pet-profile-photo" />
+            <Image src={p.photo_url} alt={p.name} width={1200} height={900} sizes="(max-width: 820px) 100vw, 820px" priority className="pet-profile-photo" />
         )}
         <div className="pet-profile-body">
         <h1>{p.name}</h1>
@@ -221,8 +221,7 @@ export default async function PetPage({
                 commentCount: 0,
               }
             }
-            comments={social.commentsByPost[post.id] ?? []}
-          />
+            />
         ))
       )}
 

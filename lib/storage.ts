@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { resizeImageFile } from "@/lib/image-resize";
 
 // Photo uploads go to the "pet-photos" Supabase Storage bucket under
 // {user_id}/... — storage policies (see supabase/schema.sql) only let a
@@ -49,7 +50,7 @@ export async function uploadPetPhoto(
 ): Promise<{ url: string | null; error: string | null }> {
   const invalid = validatePhoto(file);
   if (invalid) return { url: null, error: invalid };
-
+  file = await resizeImageFile(file);
   const path = buildPhotoPath(userId, kind, file);
   const { error } = await supabase.storage
     .from(PET_PHOTOS_BUCKET)

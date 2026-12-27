@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import type { Pet } from "@/lib/types";
 import PawMark from "@/components/PawMark";
@@ -22,8 +23,7 @@ export default function PetCard({
   const content = (
     <>
       {pet.photo_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={pet.photo_url} alt="" loading="lazy" decoding="async" className="pet-avatar" />
+        <Image src={pet.photo_url} alt="" width={120} height={120} sizes="60px" className="pet-avatar" />
       ) : (
         <div className="pet-avatar pet-avatar-placeholder" aria-hidden="true">
           <PawMark size={30} />

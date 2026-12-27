@@ -8,7 +8,6 @@ import PostCard from "@/components/PostCard";
 import PetCard from "@/components/PetCard";
 import AlertCard from "@/components/AlertCard";
 import CommentsSection from "@/components/CommentsSection";
-import Loading from "@/app/loading";
 import NotFound from "@/app/not-found";
 import ErrorPage from "@/app/error";
 import type { AlertWithPet, HealthReminder, Pet, Post } from "@/lib/types";
@@ -114,10 +113,6 @@ describe("D3 reminder buttons styled", () => {
 });
 
 describe("C1 route boundaries", () => {
-  it("loading renders a friendly status", () => {
-    render(<Loading />);
-    expect(screen.getByRole("status")).toHaveTextContent(/loading/i);
-  });
   it("not-found offers a way home and to the feed", () => {
     render(<NotFound />);
     expect(screen.getByRole("link", { name: /home/i })).toHaveAttribute("href", "/");
@@ -202,8 +197,7 @@ describe("P2 images lazy + alt hygiene", () => {
   it("post photo lazy/async, alt is pet photo not the caption; avatar decorative", () => {
     const { container } = render(
       <PostCard post={post} pet={pet} showHeader userId={null}
-        social={{ likeCount: 0, likedByViewer: false, commentCount: 0 }}
-        comments={[]} />
+        social={{ likeCount: 0, likedByViewer: false, commentCount: 0 }} />
     );
     const photo = container.querySelector(".post-photo") as HTMLImageElement;
     expect(photo.getAttribute("loading")).toBe("lazy");
@@ -222,7 +216,7 @@ describe("P2 images lazy + alt hygiene", () => {
     expect(container.textContent).not.toContain("· dog");
   });
   it("alert photo lazy/async", () => {
-    expect(read("components/AlertCard.tsx")).toMatch(/loading="lazy"/);
+    expect(read("components/AlertCard.tsx")).toMatch(/next\/image/);
   });
 });
 

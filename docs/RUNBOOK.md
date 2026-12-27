@@ -131,6 +131,23 @@ existing subscriptions die on rotation).
    operation prompts when they appear (drop policy statements).
 4. Verify in **Table Editor** (tables/rows) and/or by querying the API.
 
+## Custom SMTP (magic-link email) — NOT done, needs Arun
+
+Supabase free auth email caps at ~2/hour. Recommended: **Resend**
+free tier. Exact steps once Arun creates the account:
+1. resend.com → sign up (GitHub/Google) → **API Keys → Create**
+   (name `pawllo-supabase`, sending access). Copy key once.
+2. (After pawllo.app exists) Resend → Domains → add pawllo.app,
+   add the DKIM/SPF DNS records it shows, wait for Verified.
+   Until then, use Resend's onboarding sender for testing only.
+3. Supabase → project Pawllo → Authentication → **SMTP Settings** →
+   Enable custom SMTP: Host `smtp.resend.com`, Port `465`,
+   Username `resend`, Password = the API key, Sender email =
+   verified domain address (e.g. `login@pawllo.app`), Sender name
+   `Pawllo`. Save. **Never paste the key in chat/repo.**
+4. Authentication → Rate Limits → raise "emails per hour" (e.g. 100).
+5. Test: request a magic link twice in a row; both should arrive.
+
 ## Common errors
 
 | Symptom | Cause | Fix |

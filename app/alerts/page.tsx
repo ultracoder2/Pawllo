@@ -6,7 +6,7 @@ import NotificationSettings from "@/components/NotificationSettings";
 // /alerts — missing-pet alerts (V1 wedge #1). Active alerts newest
 // first with city search; found alerts under "Recently reunited".
 // Reporting happens from the pet's profile (owner-only; RLS enforces).
-// Push opt-in card sits on top: nearby subscribers get one Web Push
+// Alerts first (urgent), push opt-in below: nearby subscribers get one Web Push
 // when a new alert is reported (see lib/push.ts, public/sw.js).
 
 export default async function AlertsPage() {
@@ -43,13 +43,13 @@ export default async function AlertsPage() {
         Spotted one of these pets? Tap “I spotted this pet” to contact the
         owner. To report your own pet missing, open their profile.
       </p>
-      <NotificationSettings />
       {error && (
         <p className="stub-note">Couldn&apos;t load alerts: {error.message}</p>
       )}
       {!error && (
         <AlertsList alerts={alerts} currentUserId={userData.user?.id ?? null} />
       )}
+      <NotificationSettings />
     </>
   );
 }
