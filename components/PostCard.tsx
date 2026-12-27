@@ -60,7 +60,6 @@ export default function PostCard({
         alt={post.caption ?? "Pet photo"}
         className="post-photo"
       />
-      {post.caption && <p className="post-caption">{post.caption}</p>}
       <div className="post-social">
         <LikeButton
           postId={post.id}
@@ -74,6 +73,12 @@ export default function PostCard({
           initialComments={comments}
         />
       </div>
+      {post.caption && (
+        <p className="post-caption">
+          {pet && <strong>{pet.name} </strong>}
+          {post.caption}
+        </p>
+      )}
       <p className="post-time">{new Date(post.created_at).toLocaleString()}</p>
     </article>
   );

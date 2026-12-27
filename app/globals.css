@@ -1331,3 +1331,132 @@ button.primary,
 .post-header > * { min-width: 0; }
 .follow-row > * { min-width: 0; }
 .toggle-row > * { min-width: 0; }
+
+/* --- De-boxed layout (Arun, Dec 27 2026) ------------------------------- */
+/* "A lot of space going because of those boxes... Instagram removed
+   that. Feed and everything should be without boxes." Cards become
+   open rows separated by hairline dividers; feed media goes edge to
+   edge on mobile. Warm & Cozy colors + Playful Pop badges unchanged.
+   Login/legal/danger keep a slim container for readability. */
+
+main {
+  padding: 1.25rem 1rem 2rem;
+}
+main > h1 { margin-bottom: 0.75rem; }
+
+.card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1rem 0;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border);
+}
+.card:last-child { border-bottom: none; }
+
+.empty-state { padding: 2.5rem 0; border-bottom: none; }
+
+/* Feed: Instagram flow — header, full-bleed media, actions, caption */
+.post-card {
+  padding: 0 0 1rem;
+  margin: 0 auto 1rem;
+  max-width: 640px;
+  border-bottom: 1px solid var(--border);
+}
+.post-header { margin-bottom: 0.6rem; gap: 0.65rem; }
+.post-photo { border-radius: 0; max-height: 640px; }
+.post-social { margin-top: 0.35rem; gap: 0.4rem; }
+.post-caption { margin: 0.15rem 0 0.2rem; }
+.like-button, .comments-toggle { padding-left: 0; }
+.comment {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0.3rem 0;
+}
+.comment-list { gap: 0.35rem; }
+
+/* Pet rows: divider list rows, whole-row click preserved */
+.pet-row {
+  padding: 0.85rem 0;
+  gap: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.pet-row:last-child { border-bottom: none; }
+.pet-avatar { width: 60px; height: 60px; }
+.pet-avatar-small { width: 42px; height: 42px; }
+
+/* Alerts: urgency from the MISSING sticker + coral meta, not a box */
+.alert-card {
+  border-left: none;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.alert-photo { border: none; box-shadow: none; border-radius: 12px; }
+.notify-card {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0 1.25rem;
+}
+
+/* Reminders: rows with a status-colored dot edge, no inner box */
+.reminder-card {
+  border: none;
+  border-left: 4px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.7rem 0 0.7rem 0.85rem;
+}
+.reminder-list { gap: 0.25rem; }
+.reminders-section, .report-missing { padding: 1rem 0; }
+
+/* Profile hero: photo bleeds, body open */
+.pet-profile { padding: 0 0 1rem; overflow: visible; }
+.pet-profile-body { padding: 1rem 0 0; }
+.pet-meta li { background: var(--forest-soft); border: none; }
+
+/* Landing wedges + hero: open, no boxes */
+.wedge-card { padding: 0.5rem 0 1.25rem; border-bottom: none; }
+.hero-photo { border: none; box-shadow: none; border-radius: 18px; }
+.hero-photo figcaption { background: transparent; padding-inline: 0; }
+.waitlist-form.card { border-bottom: none; padding: 0.5rem 0; }
+
+/* Slim containers only where a boundary aids reading/action */
+.auth-card,
+.legal-card,
+.danger-zone,
+.notice-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.legal-card { padding: 1.25rem; }
+.danger-zone { background: var(--danger-soft); border-color: #f3c6c0; }
+.notice-banner { background: var(--forest-soft); border-color: var(--forest); }
+
+@media (max-width: 720px) {
+  main { padding: 1rem 1rem 1.25rem; }
+  /* Edge-to-edge media: bleed past main's 1rem inline padding */
+  .post-photo {
+    width: calc(100% + 2rem);
+    max-width: calc(100% + 2rem);
+    margin-inline: -1rem;
+  }
+  .pet-profile-photo {
+    width: calc(100% + 2rem);
+    max-width: calc(100% + 2rem);
+    margin-inline: -1rem;
+  }
+  .card { padding: 0.9rem 0; }
+  .post-card { padding: 0 0 0.9rem; }
+  .auth-card, .legal-card, .danger-zone, .notice-banner { padding: 1.1rem; }
+}
+
+@media (min-width: 721px) {
+  .post-photo { border-radius: 12px; }
+  .pet-profile-photo { border-radius: 16px; }
+}
