@@ -19,8 +19,8 @@ import { fetchPostSocial } from "@/lib/social-queries";
 // a logged-in visitor sees a claim button if the pet is an unowned
 // seed pet (Truffle / Waffle).
 //
-// Follow button, likes/comments, and owner-only health reminders
-// (RLS enforces privacy). TODO: owner edit form.
+// Follow button, likes/comments, owner-only health reminders and
+// Edit pet link (RLS enforces privacy/ownership).
 
 export default async function PetPage({
   params,
@@ -138,6 +138,14 @@ export default async function PetPage({
           <p className="follower-count">
             {formatCount(followerCount ?? 0)} follower
             {(followerCount ?? 0) === 1 ? "" : "s"}
+          </p>
+        )}
+
+        {isOwner && (
+          <p>
+            <Link href={`/pets/${p.id}/edit`} className="button-link">
+              Edit pet
+            </Link>
           </p>
         )}
 
