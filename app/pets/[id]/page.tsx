@@ -9,6 +9,7 @@ import RemindersSection from "@/components/RemindersSection";
 import ReportMissingForm from "@/components/ReportMissingForm";
 import AlertCard from "@/components/AlertCard";
 import PawMark from "@/components/PawMark";
+import { Icon } from "@/components/Icons";
 import StickerBadge from "@/components/StickerBadge";
 import FollowButton from "@/components/FollowButton";
 import PostCard from "@/components/PostCard";
@@ -147,8 +148,8 @@ export default async function PetPage({
 
         {isOwner && (
           <p>
-            <Link href={`/pets/${p.id}/edit`} className="button-link">
-              Edit pet
+            <Link href={`/pets/${p.id}/edit`} className="button-link" title="Edit pet">
+              <Icon name="edit" size={18} /> Edit pet
             </Link>
           </p>
         )}
@@ -178,7 +179,7 @@ export default async function PetPage({
 
       {isOwner && !activeAlert && (
         <details className="card report-missing">
-          <summary>Report {p.name} missing</summary>
+          <summary><Icon name="alert" size={19} /> Report {p.name} missing</summary>
           <ReportMissingForm
             petId={p.id}
             petName={p.name}

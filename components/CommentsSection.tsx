@@ -11,26 +11,13 @@ import {
   validateComment,
 } from "@/lib/social";
 import type { CommentWithAuthor } from "@/lib/types";
+import { Icon } from "@/components/Icons";
 
 // Expandable comments thread for a post. Humans comment; byline is
 // the profile display name or "Pet parent" (never an email).
 
 export function CommentIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-  );
+  return <Icon name="comment" />;
 }
 
 export default function CommentsSection({
@@ -149,11 +136,12 @@ export default function CommentsSection({
                     {userId === comment.author_id && (
                       <button
                         type="button"
-                        className="comment-delete"
+                        className="comment-delete icon-btn"
+                        title="Delete comment"
                         aria-label="Delete comment"
                         onClick={() => remove(comment.id)}
                       >
-                        Delete
+                        <Icon name="trash" size={17} />
                       </button>
                     )}
                   </div>
@@ -175,8 +163,14 @@ export default function CommentsSection({
                   placeholder="Such a good pet…"
                   onChange={(e) => setDraft(e.target.value)}
                 />
-                <button type="submit" className="primary" disabled={busy}>
-                  {busy ? "Posting…" : "Post"}
+                <button
+                  type="submit"
+                  className="comment-send icon-btn"
+                  aria-label="Post comment"
+                  title="Post comment"
+                  disabled={busy || !draft.trim()}
+                >
+                  <Icon name="send" size={20} />
                 </button>
               </div>
             </form>

@@ -1692,3 +1692,37 @@ main > .post-card:last-child { border-bottom: none; }
   border: 0;
 }
 
+
+/* --- Icon-ify pass (Dec 27, 2026) ------------------------------------ */
+.icon { flex: none; vertical-align: middle; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; border-radius: 999px;
+  background: none; border: none; cursor: pointer; color: inherit;
+}
+.site-header nav a, .nav-button { gap: 0.45rem; }
+.nav-label { line-height: 1.15; }
+.button-link { display: inline-flex; align-items: center; gap: 0.45rem; }
+.report-missing summary { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; }
+.comment-send {
+  flex: none; align-self: center;
+  background: var(--accent-strong); color: #fff;
+  box-shadow: 0 4px 12px -6px rgba(0,0,0,.45);
+  transition: opacity .15s ease, transform .15s ease;
+}
+.comment-send:hover:not(:disabled) { transform: translateY(-1px); }
+.comment-send:disabled { opacity: .38; cursor: default; box-shadow: none; }
+.comment-send:focus-visible, .icon-btn:focus-visible {
+  outline: 3px solid var(--forest); outline-offset: 2px;
+}
+.comment-delete { color: var(--accent-strong); }
+.comment-delete:hover { background: var(--forest-soft); }
+@media (max-width: 720px) {
+  /* Header keeps Reminders / Log out / Log in as icon-only on mobile
+     (bottom nav covers Feed/Alerts/My pets); title+aria-label name them. */
+  .site-header nav .nav-label { display: none; }
+  .site-header nav a, .site-header .nav-button {
+    min-width: 44px; justify-content: center; padding: 0.55rem;
+  }
+  .mobile-nav .nav-label { display: block; }
+}

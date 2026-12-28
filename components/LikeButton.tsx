@@ -4,26 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { buildLikeInsert, formatCount, toggleLikeState } from "@/lib/social";
+import { Icon } from "@/components/Icons";
 
 // Heart like button for a post. Optimistic toggle with revert on
 // error; logged-out visitors get a login link instead.
 
 export function HeartIcon({ filled }: { filled: boolean }) {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill={filled ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-    </svg>
-  );
+  return <Icon name="heart" filled={filled} />;
 }
 
 export default function LikeButton({
@@ -46,7 +33,7 @@ export default function LikeButton({
 
   if (!userId) {
     return (
-      <Link href="/login" className="like-button" aria-label="Log in to like this post">
+      <Link href="/login" className="like-button" aria-label="Log in to like this post" title="Like">
         <HeartIcon filled={false} />
         <span>{formatCount(state.count)}</span>
       </Link>
@@ -87,6 +74,7 @@ export default function LikeButton({
         className={`like-button${state.liked ? " like-button-active" : ""}`}
         aria-pressed={state.liked}
         aria-label={state.liked ? "Unlike this post" : "Like this post"}
+        title={state.liked ? "Unlike" : "Like"}
         onClick={toggle}
         disabled={busy}
       >

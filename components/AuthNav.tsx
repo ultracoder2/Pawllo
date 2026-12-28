@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Icon, type IconName } from "@/components/Icons";
 
 // Header nav that knows whether you're logged in. Server-rendered pages
 // still enforce everything via RLS; this is just for showing the right
@@ -53,7 +54,7 @@ export default function AuthNav() {
     router.refresh();
   }
 
-  function navLink(href: string, label: string, desktopOnly = false) {
+  function navLink(href: string, label: string, icon: IconName, desktopOnly = false) {
     const active = pathname === href;
     const classes = [
       desktopOnly ? "nav-desktop-only" : "",
@@ -66,8 +67,11 @@ export default function AuthNav() {
         href={href}
         className={classes || undefined}
         aria-current={active ? "page" : undefined}
+        aria-label={label}
+        title={label}
       >
-        {label}
+        <Icon name={icon} size={20} />
+        <span className="nav-label">{label}</span>
       </Link>
     );
   }
@@ -75,26 +79,33 @@ export default function AuthNav() {
   if (loggedIn === null) {
     return (
       <nav aria-label="Primary">
-        {navLink("/feed", "Feed", true)}
-        {navLink("/alerts", "Alerts", true)}
+        {navLink("/feed", "Feed", "feed", true)}
+        {navLink("/alerts", "Alerts", "bell", true)}
       </nav>
     );
   }
 
   return (
     <nav aria-label="Primary">
-      {navLink("/feed", "Feed", true)}
-      {navLink("/alerts", "Alerts", true)}
+      {navLink("/feed", "Feed", "feed", true)}
+      {navLink("/alerts", "Alerts", "bell", true)}
       {loggedIn ? (
         <>
-          {navLink("/my-pets", "My pets", true)}
-          {navLink("/reminders", "Reminders")}
-          <button type="button" className="nav-button" onClick={logOut}>
-            Log out
+          {navLink("/my-pets", "My pets", "paw", true)}
+          {navLink("/reminders", "Reminders", "calendar")}
+          <button
+            type="button"
+            className="nav-button"
+            onClick={logOut}
+            aria-label="Log out"
+            title="Log out"
+          >
+            <Icon name="logout" size={20} />
+            <span className="nav-label">Log out</span>
           </button>
         </>
       ) : (
-        navLink("/login", "Log in")
+        navLink("/login", "Log in", "login")
       )}
     </nav>
   );
