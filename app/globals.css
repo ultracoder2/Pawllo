@@ -606,7 +606,7 @@ code {
 .post-header a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  line-height: 1.15;
   text-decoration: none;
   color: var(--ink);
   font-size: 1.02rem;
@@ -614,6 +614,8 @@ code {
 
 .post-header .stub-note {
   font-size: 0.85rem;
+  line-height: 1.25;
+  margin-top: 0.1rem;
 }
 
 .photo-preview,
@@ -661,11 +663,14 @@ code {
   font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 700;
+  line-height: 1.15;
 }
+.pet-row-main .stub-note { line-height: 1.25; margin-top: 0.1rem; }
 
 .pet-row-main p {
   margin: 0.25rem 0 0;
   color: var(--muted);
+  line-height: 1.4;
 }
 
 /* Whole pet card is clickable: the name link stretches over the card.
@@ -739,14 +744,15 @@ code {
 
 .pet-profile-body h1 {
   font-size: clamp(2.1rem, 6vw, 2.8rem);
-  margin: 0 0 0.35rem;
+  line-height: 1.1;
+  margin: 0 0 0.2rem;
 }
 
 .pet-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin: 0 0 1rem;
+  margin: 0 0 0.7rem;
   padding: 0;
   list-style: none;
 }
@@ -759,11 +765,13 @@ code {
   color: var(--muted);
   font-size: 0.85rem;
   font-weight: 500;
+  line-height: 1.3;
 }
 
 .pet-bio {
   margin: 0 0 1rem;
   font-size: 1.05rem;
+  line-height: 1.45;
 }
 
 .microchip-note {
@@ -841,9 +849,9 @@ code {
 .alert-photo-placeholder {
   display: grid; place-items: center; background: #fff3df; color: var(--accent);
 }
-.alert-card-title h2 { margin-top: 0.45rem; }
+.alert-card-title h2 { margin: 0.35rem 0 0; line-height: 1.15; }
 .alert-card-title h2 a { color: inherit; text-decoration: none; }
-.alert-meta { margin: 0.15rem 0; font-weight: 700; color: var(--forest, #0f5e5c); }
+.alert-meta { margin: -0.3rem 0 0.15rem; line-height: 1.3; font-weight: 700; color: var(--forest, #0f5e5c); }
 .alert-found { border-left-color: var(--forest, #0f5e5c); }
 .alert-contact, .alert-owner-actions {
   display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.8rem;
@@ -985,7 +993,7 @@ code {
   /* Alert cards: smaller photo so title/meta don't squeeze */
   .alert-card-head { gap: 0.8rem; }
   .alert-photo { width: 72px; height: 72px; border-radius: 14px; }
-  .alert-card-title h2 { font-size: 1.2rem; }
+  .alert-card-title h2 { font-size: 1.2rem; line-height: 1.15; }
 
   /* Pet rows */
   .pet-avatar { width: 64px; height: 64px; }
@@ -1371,7 +1379,9 @@ main > h1 { margin-bottom: 0.75rem; }
   max-width: 640px;
   border-bottom: 1px solid var(--border);
 }
-.post-header { margin-bottom: 0.6rem; gap: 0.65rem; }
+/* Name/meta stacks: tight leading (Arun Dec 27 — name/breed gap too large;
+   body 1.6 line-height + 44px name links inflated it). Tap area on row. */
+.post-header { margin-bottom: 0.6rem; gap: 0.65rem; min-height: 44px; }
 .post-photo { border-radius: 0; max-height: 640px; }
 .post-social { margin-top: 0.35rem; gap: 0.4rem; }
 .post-caption { margin: 0.15rem 0 0.2rem; }
@@ -1422,7 +1432,7 @@ main > h1 { margin-bottom: 0.75rem; }
 /* Profile hero: photo bleeds, body open */
 .pet-profile { padding: 0 0 1rem; overflow: visible; }
 .pet-profile-body { padding: 1rem 0 0; }
-.pet-meta li { background: var(--forest-soft); border: none; text-transform: capitalize; }
+.pet-meta li { background: var(--forest-soft); border: none; text-transform: capitalize; line-height: 1.3; }
 
 /* Landing wedges + hero: open, no boxes */
 .wedge-card { padding: 0.5rem 0 1.25rem; border-bottom: none; }
@@ -1681,3 +1691,4 @@ main > .post-card:last-child { border-bottom: none; }
   white-space: nowrap;
   border: 0;
 }
+
