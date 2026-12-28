@@ -49,26 +49,27 @@ export default function PostCard({
         </div>
       )}
       <Image src={post.image_url} alt={pet ? `Photo of ${pet.name}` : "Pet photo"} width={1080} height={1350} sizes="(max-width: 720px) 100vw, 640px" className="post-photo" />
-      <div className="post-social">
-        <LikeButton
-          postId={post.id}
-          userId={userId}
-          initialLiked={social.likedByViewer}
-          initialCount={social.likeCount}
-        />
-        <CommentsSection
-          postId={post.id}
-          userId={userId}
-          commentCount={social.commentCount}
-        />
-      </div>
-      {post.caption && (
-        <p className="post-caption">
-          {pet && <strong>{pet.name} </strong>}
-          {post.caption}
-        </p>
-      )}
-      <p className="post-time">{new Date(post.created_at).toLocaleString()}</p>
+      <CommentsSection
+        postId={post.id}
+        userId={userId}
+        commentCount={social.commentCount}
+        actionsLeft={
+          <LikeButton
+            postId={post.id}
+            userId={userId}
+            initialLiked={social.likedByViewer}
+            initialCount={social.likeCount}
+          />
+        }
+      >
+        {post.caption && (
+          <p className="post-caption">
+            {pet && <strong>{pet.name} </strong>}
+            {post.caption}
+          </p>
+        )}
+        <p className="post-time">{new Date(post.created_at).toLocaleString()}</p>
+      </CommentsSection>
     </article>
   );
 }

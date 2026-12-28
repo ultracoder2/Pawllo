@@ -101,7 +101,7 @@ describe("CommentsSection", () => {
     render(
       <CommentsSection postId="p1" userId="u1" initialComments={[comment]} />
     );
-    fireEvent.click(screen.getByRole("button", { name: /1 comment/i }));
+    fireEvent.click(screen.getByRole("button", { name: /show comments/i }));
     expect(screen.getByText("Such a good boy!")).toBeInTheDocument();
     expect(screen.getByText("Priya")).toBeInTheDocument();
     expect(screen.getByLabelText(/add a comment/i)).toBeInTheDocument();
@@ -115,7 +115,7 @@ describe("CommentsSection", () => {
         initialComments={[{ ...comment, author: { display_name: null } }]}
       />
     );
-    fireEvent.click(screen.getByRole("button", { name: /1 comment/i }));
+    fireEvent.click(screen.getByRole("button", { name: /show comments/i }));
     expect(screen.getByText("Pet parent")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /log in to comment/i })).toBeInTheDocument();
   });
@@ -124,7 +124,7 @@ describe("CommentsSection", () => {
     render(
       <CommentsSection postId="p1" userId="u2" initialComments={[comment]} />
     );
-    fireEvent.click(screen.getByRole("button", { name: /1 comment/i }));
+    fireEvent.click(screen.getByRole("button", { name: /show comments/i }));
     expect(screen.getByRole("button", { name: /delete comment/i })).toBeInTheDocument();
   });
 });

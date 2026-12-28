@@ -70,7 +70,7 @@ describe("de-boxed layout (CSS)", () => {
 });
 
 describe("PostCard Instagram order", () => {
-  it("header, media, actions, caption, time", () => {
+  it("header, media, actions, caption, comments", () => {
     const post = {
       id: "post1",
       pet_id: "pet1",
@@ -98,9 +98,12 @@ describe("PostCard Instagram order", () => {
     const order = [...article.children].map((el) => el.className);
     expect(order[0]).toContain("post-header");
     expect(order[1]).toContain("post-photo");
-    expect(order[2]).toContain("post-social");
-    expect(order[3]).toContain("post-caption");
-    expect(order[4]).toContain("post-time");
+    expect(order[2]).toContain("comments");
+    // Inside: actions row, then caption, then comments affordance
+    const social = article.children[2].innerHTML;
+    expect(social.indexOf("post-actions")).toBeLessThan(
+      social.indexOf("post-caption")
+    );
     expect(screen.getByText(/Sunbeam secured/)).toBeInTheDocument();
   });
 });

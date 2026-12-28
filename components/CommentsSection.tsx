@@ -1,20 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import {
   buildCommentInsert,
   commentAuthorName,
   formatCount,
+  formatRelativeTime,
   sortCommentsOldest,
   validateComment,
 } from "@/lib/social";
 import type { CommentWithAuthor } from "@/lib/types";
 import { Icon } from "@/components/Icons";
 
-// Expandable comments thread for a post. Humans comment; byline is
-// the profile display name or "Pet parent" (never an email).
+// Instagram flow under a post photo: actions row (like + comment
+// icon), then caption (children, from PostCard), then "View all
+// comments", then the full-width flush-left thread + composer.
+// Humans comment; byline is display name or "Pet parent".
 
 export function CommentIcon() {
   return <Icon name="comment" />;
@@ -25,11 +28,15 @@ export default function CommentsSection({
   userId,
   initialComments,
   commentCount,
+  actionsLeft,
+  children,
 }: {
   postId: string;
   userId: string | null;
   initialComments?: CommentWithAuthor[];
   commentCount?: number;
+  actionsLeft?: ReactNode;
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(initialComments !== undefined);
@@ -42,6 +49,21 @@ export default function CommentsSection({
 
   const count = loaded ? comments.length : (commentCount ?? comments.length);
   const countLabel = `${formatCount(count)} comment${count === 1 ? "" : "s"}`;
+
+  async function toggle(next: boolean) {
+    setOpen(next);
+    if (next && !loaded) {
+      const supabase = createClient();
+      if (!supabase) return;
+      const { data } = await supabase
+        .from("comments")
+        .select("*, author:profiles(display_name)")
+        .eq("post_id", postId)
+        .order("created_at", { ascending: true });
+      setComments(sortCommentsOldest((data ?? []) as CommentWithAuthor[]));
+      setLoaded(true);
+    }
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -92,31 +114,35 @@ export default function CommentsSection({
 
   return (
     <div className="comments">
-      <button
-        type="button"
-        className="comments-toggle"
-        aria-expanded={open}
-        aria-controls={`comments-${postId}`}
-        aria-label={`${countLabel} — ${open ? "hide" : "show"} comments`}
-        onClick={async () => {
-          const next = !open;
-          setOpen(next);
-          if (next && !loaded) {
-            const supabase = createClient();
-            if (!supabase) return;
-            const { data } = await supabase
-              .from("comments")
-              .select("*, author:profiles(display_name)")
-              .eq("post_id", postId)
-              .order("created_at", { ascending: true });
-            setComments(sortCommentsOldest((data ?? []) as CommentWithAuthor[]));
-            setLoaded(true);
-          }
-        }}
-      >
-        <CommentIcon />
-        <span>{countLabel}</span>
-      </button>
+      <div className="post-actions">
+        {actionsLeft}
+        <button
+          type="button"
+          className="comments-toggle"
+          aria-expanded={open}
+          aria-controls={`comments-${postId}`}
+          aria-label={`${countLabel} — ${open ? "hide" : "show"} comments`}
+          title="Comments"
+          onClick={() => toggle(!open)}
+        >
+          <CommentIcon />
+          <span>{formatCount(count)}</span>
+        </button>
+      </div>
+
+      {children}
+
+      {!open && count > 0 && (
+        <button
+          type="button"
+          className="comments-view-all"
+          aria-expanded={false}
+          aria-controls={`comments-${postId}`}
+          onClick={() => toggle(true)}
+        >
+          View all {countLabel}
+        </button>
+      )}
 
       {open && (
         <div className="comments-thread" id={`comments-${postId}`}>
@@ -124,43 +150,54 @@ export default function CommentsSection({
             <p className="stub-note">No comments yet. Say something nice.</p>
           ) : (
             <ul className="comment-list">
-              {comments.map((comment) => (
-                <li key={comment.id} className="comment">
-                  <div className="comment-head">
-                    <strong>
-                      {commentAuthorName(comment.author?.display_name)}
-                    </strong>
-                    <span className="comment-time">
-                      {new Date(comment.created_at).toLocaleString()}
+              {comments.map((comment) => {
+                const name = commentAuthorName(comment.author?.display_name);
+                return (
+                  <li key={comment.id} className="comment">
+                    <span className="comment-avatar" aria-hidden="true">
+                      {name.charAt(0).toUpperCase()}
                     </span>
-                    {userId === comment.author_id && (
-                      <button
-                        type="button"
-                        className="comment-delete icon-btn"
-                        title="Delete comment"
-                        aria-label="Delete comment"
-                        onClick={() => remove(comment.id)}
-                      >
-                        <Icon name="trash" size={17} />
-                      </button>
-                    )}
-                  </div>
-                  <p className="comment-body">{comment.body}</p>
-                </li>
-              ))}
+                    <div className="comment-main">
+                      <p className="comment-line">
+                        <strong>{name}</strong> {comment.body}
+                      </p>
+                      <div className="comment-meta">
+                        <time
+                          className="comment-time"
+                          dateTime={comment.created_at}
+                          title={new Date(comment.created_at).toLocaleString()}
+                        >
+                          {formatRelativeTime(comment.created_at)}
+                        </time>
+                        {userId === comment.author_id && (
+                          <button
+                            type="button"
+                            className="comment-delete icon-btn"
+                            title="Delete comment"
+                            aria-label="Delete comment"
+                            onClick={() => remove(comment.id)}
+                          >
+                            <Icon name="trash" size={16} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
 
           {userId ? (
             <form className="comment-form" onSubmit={submit}>
-              <label htmlFor={`comment-${postId}`}>Add a comment</label>
               <div className="comment-form-row">
                 <input
                   id={`comment-${postId}`}
                   type="text"
                   value={draft}
                   maxLength={1000}
-                  placeholder="Such a good pet…"
+                  placeholder="Say something…"
+                  aria-label="Add a comment"
                   onChange={(e) => setDraft(e.target.value)}
                 />
                 <button
