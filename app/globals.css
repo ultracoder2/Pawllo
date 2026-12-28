@@ -460,7 +460,7 @@ button.google-button:disabled {
 
 .waitlist-form input::placeholder,
 .waitlist-form textarea::placeholder {
-  color: #6f6759;
+  color: var(--muted);
 }
 
 .waitlist-form input:focus,
@@ -839,7 +839,7 @@ code {
 .alert-search input {
   display: block; width: 100%; margin-top: 0.35rem; min-height: 52px; padding: 0.7rem 1rem;
   border: 1.5px solid var(--border, #f0e2cb); border-radius: 999px;
-  background: #fff; font: inherit;
+  background: var(--surface); color: var(--ink); font: inherit;
 }
 .alert-card-head { display: flex; gap: 1rem; align-items: flex-start; }
 .alert-photo {
@@ -896,7 +896,7 @@ code {
 .comment-form-row { display: flex; gap: 0.6rem; }
 .comment-form-row input {
   flex: 1; min-height: 48px; padding: 0.65rem 1rem; border: 1.5px solid var(--border, #f0e2cb);
-  border-radius: 999px; background: #fff; font: inherit; min-width: 0;
+  border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; min-width: 0;
 }
 .follow-row {
   display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap;
@@ -905,7 +905,7 @@ code {
 .follow-button-following {
   padding: 0.65rem 1.4rem; border-radius: 999px; font: inherit;
   font-weight: 800; cursor: pointer;
-  background: #fff; color: var(--forest, #0f5e5c);
+  background: var(--surface); color: var(--forest, #0f5e5c);
   border: 2px solid var(--forest, #0f5e5c);
 }
 .follower-count { font-weight: 700; color: var(--muted, #7a6a55); }
@@ -914,7 +914,7 @@ code {
 .reminder-list { display: grid; gap: 0.8rem; margin: 0.8rem 0; }
 .reminder-card {
   border: 2px solid var(--border, #f0e2cb); border-left-width: 8px;
-  border-radius: 16px; padding: 0.9rem 1rem; background: #fff;
+  border-radius: 16px; padding: 0.9rem 1rem; background: var(--surface);
 }
 .reminder-overdue { border-left-color: var(--accent, #ff7a59); }
 .reminder-today, .reminder-week { border-left-color: var(--amber, #ffb340); }
@@ -1171,7 +1171,7 @@ code {
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   color: var(--ink);
   width: 100%;
@@ -1213,7 +1213,7 @@ code {
   padding: 0.8rem 1rem;
   border: 1px solid #f3d9b8;
   border-radius: 18px;
-  background: #fffdf8;
+  background: var(--surface);
   box-shadow: 0 16px 40px -16px rgba(51, 48, 42, 0.45);
   color: var(--forest);
 }
@@ -1330,7 +1330,7 @@ button.primary,
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   color: var(--ink);
 }
@@ -1556,6 +1556,20 @@ main > .post-card:last-child { border-bottom: none; }
 }
 .feed-more { text-align: center; padding: 1rem 0 2rem; }
 
+/* Form controls always themed (Arun Dec 27: dark comment box was
+   white bg + white text because form rules hardcoded #fff) */
+input, select, textarea {
+  background: var(--surface);
+  color: var(--ink);
+  caret-color: var(--ink);
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+  caret-color: var(--ink);
+}
+
 /* Dark mode: Warm & Cozy after dark — deep teal-brown, cream ink, AA */
 @media (prefers-color-scheme: dark) {
   :root {
@@ -1576,7 +1590,20 @@ main > .post-card:last-child { border-bottom: none; }
   body { background: var(--bg); color: var(--ink); }
   .site-header { background: rgba(23,21,18,.92); border-bottom-color: var(--border); }
   .mobile-nav { background: rgba(34,31,26,.95); }
-  input, select, textarea { background: var(--surface); color: var(--ink); border-color: var(--border); }
+  input, select, textarea,
+  .comment-form-row input, .alert-search input,
+  .waitlist-form input, .waitlist-form select, .waitlist-form textarea,
+  .notify-fields input, .notify-fields select,
+  .reminder-form input, .reminder-form select, .reminder-form textarea,
+  .delete-pet-form input {
+    background: var(--surface); color: var(--ink);
+    border-color: var(--border); caret-color: var(--ink);
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+  .follow-button-following, .reminder-card, .install-banner { background: var(--surface); }
+  .comment { background: var(--surface); }
+  .sticker-teal { color: #0b2e2b; }
+  .sticker-badge { border-color: var(--bg); }
   .card, .auth-card, .legal-card, .notify-card { background: transparent; }
   .alert-photo-placeholder, .pet-avatar-placeholder { background: var(--forest-soft); }
   a { color: var(--forest); }
