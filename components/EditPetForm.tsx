@@ -30,21 +30,14 @@ export default function EditPetForm({ pet }: { pet: Pet }) {
   const [status, setStatus] = useState<"idle" | "saving">("idle");
   const [error, setError] = useState<string | null>(null);
 
-  function onPhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0] ?? null;
+  function onPhotoSelect(file: File) {
     setError(null);
-    if (preview) URL.revokeObjectURL(preview);
-    if (!file) {
-      setPhoto(null);
-      setPreview(null);
-      return;
-    }
     const invalid = validatePhoto(file);
     if (invalid) {
       setError(invalid);
-      e.target.value = "";
       return;
     }
+    if (preview) URL.revokeObjectURL(preview);
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
   }
@@ -134,7 +127,7 @@ export default function EditPetForm({ pet }: { pet: Pet }) {
 
   return (
     <form className="waitlist-form" onSubmit={onSubmit}>
-      <PhotoPicker label={`Photo${pet.photo_url ? " (tap to replace it)" : " (optional)"}`} preview={shownPhoto} previewAlt={`${pet.name} preview`} onChange={onPhotoChange} />
+      <PhotoPicker label={`Photo${pet.photo_url ? " (tap to replace it)" : " (optional)"}`} preview={shownPhoto} previewAlt={`${pet.name} preview`} defaultAspect="1:1" onPhotoSelect={onPhotoSelect} />
 
       <label>
         Name

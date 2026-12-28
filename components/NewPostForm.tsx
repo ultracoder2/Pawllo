@@ -22,21 +22,14 @@ export default function NewPostForm({
   const [status, setStatus] = useState<"idle" | "posting">("idle");
   const [error, setError] = useState<string | null>(null);
 
-  function onPhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0] ?? null;
+  function onPhotoSelect(file: File) {
     setError(null);
-    if (preview) URL.revokeObjectURL(preview);
-    if (!file) {
-      setPhoto(null);
-      setPreview(null);
-      return;
-    }
     const invalid = validatePhoto(file);
     if (invalid) {
       setError(invalid);
-      e.target.value = "";
       return;
     }
+    if (preview) URL.revokeObjectURL(preview);
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
   }
@@ -94,7 +87,7 @@ export default function NewPostForm({
   return (
     <form className="waitlist-form" onSubmit={onSubmit}>
       <h2>Post as {petName}</h2>
-      <PhotoPicker label="Photo" preview={preview} previewAlt="Post preview" onChange={onPhotoChange} />
+      <PhotoPicker label="Photo" preview={preview} previewAlt="Post preview" defaultAspect="4:5" onPhotoSelect={onPhotoSelect} />
       <label>
         Caption (optional)
         <input

@@ -1,6 +1,8 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
+import PhotoCropEditor from "@/components/PhotoCropEditor";
+import type { CropAspect } from "@/lib/crop";
 
 // Instagram-style add-photo tile: tappable rounded tile with an image +
 // plus icon instead of the native "Choose file" control. The real file
@@ -11,14 +13,33 @@ export default function PhotoPicker({
   label,
   preview,
   previewAlt = "Photo preview",
+  defaultAspect = "4:5",
   onChange,
+  onPhotoSelect,
 }: {
   label: string;
   preview: string | null;
   previewAlt?: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  defaultAspect?: CropAspect;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onPhotoSelect?: (file: File) => void;
 }) {
   const id = useId();
+  const [pending, setPending] = useState<File | null>(null);
+
+  // Every upload goes through crop/zoom first (GIFs pass through so the
+  // animation survives). Cancel keeps whatever was there before.
+  function handleSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null;
+    e.target.value = "";
+    if (!file) return;
+    if (!onPhotoSelect) { onChange?.(e); return; }
+    if (file.type === "image/gif" || !file.type.startsWith("image/")) {
+      onPhotoSelect(file);
+      return;
+    }
+    setPending(file);
+  }
   const action = preview ? "Change photo" : "Add photo";
   return (
     <div className="photo-picker">
@@ -30,7 +51,7 @@ export default function PhotoPicker({
           accept="image/*"
           className="photo-picker-input"
           aria-label={action}
-          onChange={onChange}
+          onChange={handleSelect}
         />
         {preview ? (
           <>
@@ -57,6 +78,17 @@ export default function PhotoPicker({
           </span>
         )}
       </label>
+      {pending && (
+        <PhotoCropEditor
+          file={pending}
+          defaultAspect={defaultAspect}
+          onCancel={() => setPending(null)}
+          onConfirm={(file) => {
+            setPending(null);
+            onPhotoSelect?.(file);
+          }}
+        />
+      )}
     </div>
   );
 }

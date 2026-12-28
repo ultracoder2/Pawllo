@@ -43,21 +43,14 @@ export default function NewPetPage() {
     );
   }, []);
 
-  function onPhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0] ?? null;
+  function onPhotoSelect(file: File) {
     setError(null);
-    if (preview) URL.revokeObjectURL(preview);
-    if (!file) {
-      setPhoto(null);
-      setPreview(null);
-      return;
-    }
     const invalid = validatePhoto(file);
     if (invalid) {
       setError(invalid);
-      e.target.value = "";
       return;
     }
+    if (preview) URL.revokeObjectURL(preview);
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
   }
@@ -176,7 +169,7 @@ export default function NewPetPage() {
     <div className="card">
       <h1>Add your pet</h1>
       <form className="waitlist-form" onSubmit={onSubmit}>
-        <PhotoPicker label="Photo (optional, but highly recommended)" preview={preview} previewAlt="Pet preview" onChange={onPhotoChange} />
+        <PhotoPicker label="Photo (optional, but highly recommended)" preview={preview} previewAlt="Pet preview" defaultAspect="1:1" onPhotoSelect={onPhotoSelect} />
 
         <label>
           Name
