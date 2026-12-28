@@ -21,7 +21,7 @@ export default async function FeedPage({searchParams}:{searchParams:Promise<{bef
   if (!supabase) {
     return (
       <div className="card">
-        <h1>Feed</h1>
+        <h1 className="visually-hidden">Feed</h1>
         <p className="stub-note">
           Not connected yet — add your Supabase keys to <code>.env.local</code>{" "}
           and run <code>supabase/schema.sql</code> (see README).
@@ -53,7 +53,7 @@ export default async function FeedPage({searchParams}:{searchParams:Promise<{bef
 
   return (
     <>
-      <h1>Feed</h1>
+      <h1 className="visually-hidden">Feed</h1>
       {error && (
         <p className="stub-note">Couldn&apos;t load posts: {error.message}</p>
       )}
