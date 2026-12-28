@@ -8,6 +8,7 @@ import { ensureProfile } from "@/lib/profile";
 import { uploadPetPhoto, validatePhoto } from "@/lib/storage";
 import { buildPetInsert, validatePetForm } from "@/lib/validation";
 import type { Species } from "@/lib/types";
+import PhotoPicker from "@/components/PhotoPicker";
 
 // /pets/new — create a pet profile with a photo.
 // Flow: check login -> ensure profiles row (FK target) -> upload photo to
@@ -175,14 +176,7 @@ export default function NewPetPage() {
     <div className="card">
       <h1>Add your pet</h1>
       <form className="waitlist-form" onSubmit={onSubmit}>
-        <label>
-          Photo (optional, but highly recommended)
-          <input type="file" accept="image/*" onChange={onPhotoChange} />
-        </label>
-        {preview && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="Pet preview" className="photo-preview" />
-        )}
+        <PhotoPicker label="Photo (optional, but highly recommended)" preview={preview} previewAlt="Pet preview" onChange={onPhotoChange} />
 
         <label>
           Name

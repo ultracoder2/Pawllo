@@ -9,6 +9,7 @@ import { validatePetForm } from "@/lib/validation";
 import { buildPetUpdate, petToFormValues } from "@/lib/edit-pet";
 import { collectPetPhotoPaths } from "@/lib/delete-pet";
 import type { Pet, Species } from "@/lib/types";
+import PhotoPicker from "@/components/PhotoPicker";
 
 // Edit a pet's profile (owner only — the page gates entry, RLS enforces
 // it). Same fields and validation as the create form; prefilled from the
@@ -133,14 +134,7 @@ export default function EditPetForm({ pet }: { pet: Pet }) {
 
   return (
     <form className="waitlist-form" onSubmit={onSubmit}>
-      <label>
-        Photo{pet.photo_url ? " (pick a new one to replace it)" : " (optional)"}
-        <input type="file" accept="image/*" onChange={onPhotoChange} />
-      </label>
-      {shownPhoto && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={shownPhoto} alt={`${pet.name} preview`} className="photo-preview" />
-      )}
+      <PhotoPicker label={`Photo${pet.photo_url ? " (tap to replace it)" : " (optional)"}`} preview={shownPhoto} previewAlt={`${pet.name} preview`} onChange={onPhotoChange} />
 
       <label>
         Name

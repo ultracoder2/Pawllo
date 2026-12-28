@@ -1590,3 +1590,33 @@ main > .post-card:last-child { border-bottom: none; }
   }
   .sticker { transform: none !important; }
 }
+
+/* Photo picker tile (add-photo, Instagram-style) */
+.photo-picker { display: grid; gap: .45rem; min-width: 0; }
+.photo-picker-label { font-weight: 600; }
+.photo-picker-tile {
+  position: relative; display: block; width: 100%; max-width: 100%;
+  aspect-ratio: 4 / 3; max-height: 320px; border-radius: 16px;
+  border: 2px dashed var(--forest); background: var(--forest-soft);
+  color: var(--forest-dark); cursor: pointer; overflow: hidden;
+}
+.photo-picker-tile:focus-within { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+.photo-picker-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.photo-picker-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: .6rem; padding: 1rem; text-align: center;
+}
+.photo-picker-icon { position: relative; display: inline-flex; }
+.photo-picker-plus {
+  position: absolute; right: -10px; bottom: -8px; display: inline-flex;
+  align-items: center; justify-content: center; width: 24px; height: 24px;
+  border-radius: 999px; background: var(--accent-strong); color: #fff;
+  border: 2px solid var(--bg);
+}
+.photo-picker-text { font-weight: 700; }
+.photo-picker-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-picker-change {
+  position: absolute; right: .7rem; bottom: .7rem; display: inline-flex; align-items: center; gap: .35rem;
+  background: rgba(10, 69, 67, .88); color: #fff; font-weight: 700; font-size: .9rem;
+  padding: .45rem .8rem; border-radius: 999px; min-height: 44px;
+}

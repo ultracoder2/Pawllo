@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPetPhoto, validatePhoto } from "@/lib/storage";
+import PhotoPicker from "@/components/PhotoPicker";
 
 // "Post as your pet" — shown on the pet's profile to its owner only
 // (RLS also enforces owner-only inserts into posts).
@@ -93,14 +94,7 @@ export default function NewPostForm({
   return (
     <form className="waitlist-form" onSubmit={onSubmit}>
       <h2>Post as {petName}</h2>
-      <label>
-        Photo
-        <input type="file" accept="image/*" onChange={onPhotoChange} />
-      </label>
-      {preview && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={preview} alt="Post preview" className="photo-preview" />
-      )}
+      <PhotoPicker label="Photo" preview={preview} previewAlt="Post preview" onChange={onPhotoChange} />
       <label>
         Caption (optional)
         <input
