@@ -50,8 +50,10 @@ describe("D1 coral contrast (AA)", () => {
     expect(contrast(strong, "#fff7ec")).toBeGreaterThanOrEqual(4.5);
   });
   it("primary buttons and coral stickers use the strong coral", () => {
-    expect(css).toMatch(/button\.primary,[^}]*background:\s*var\(--accent-strong\)/s);
-    expect(css).toMatch(/\.sticker-coral\s*\{[^}]*var\(--accent-strong\)/);
+    // --accent-button: same AA coral, kept dark in dark mode too
+    // (theme sweep Dec 27; --accent-strong lightens for text-on-dark)
+    expect(css).toMatch(/button\.primary,[^}]*background:\s*var\(--accent-button\)/s);
+    expect(css).toMatch(/\.sticker-coral\s*\{[^}]*var\(--accent-button\)/);
     // Coral text (report-missing summary, overdue labels) also AA
     expect(css).toMatch(/\.report-missing summary\s*\{[^}]*var\(--accent-strong\)/s);
   });

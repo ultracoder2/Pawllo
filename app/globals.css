@@ -17,6 +17,13 @@
   --pink-strong: #c22e60; /* pink darkened for AA sticker text (5.45:1) */
   --amber: #ffb340;
   --pink: #ff5d8f;
+  --accent-button: #c2410c; /* button bg: white label AA in BOTH modes
+                               (dark --accent-strong is lightened for
+                               text-on-dark, white on it was 3.45:1) */
+  --pink-button: #c22e60;
+  --on-forest: #ffffff; /* text on --forest fills */
+  --amber-strong: #8a5a00; /* amber text AA on cream (was #b97a00 3.38:1) */
+  color-scheme: light;
   --shadow: 0 1px 2px rgba(15, 94, 92, 0.05), 0 12px 32px -16px rgba(15, 94, 92, 0.16);
   --radius: 22px;
   --font-sans: var(--font-nunito), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -45,6 +52,11 @@ body {
 
 a {
   color: var(--forest);
+}
+
+::selection {
+  background: var(--forest);
+  color: var(--on-forest);
 }
 
 h1,
@@ -503,7 +515,7 @@ button.google-button:disabled {
 
 .toggle.active {
   background: var(--forest);
-  color: #fff;
+  color: var(--on-forest);
 }
 
 /* --- Buttons ----------------------------------------------------------- */
@@ -515,9 +527,9 @@ button.primary,
   justify-content: center;
   min-height: 52px;
   padding: 0.9rem 1.8rem;
-  border: 1px solid var(--accent-strong);
+  border: 1px solid var(--accent-button);
   border-radius: 999px;
-  background: var(--accent-strong);
+  background: var(--accent-button);
   color: #fff;
   font: inherit;
   font-weight: 600;
@@ -812,10 +824,10 @@ code {
   white-space: nowrap;
 }
 
-.sticker-coral { background: var(--accent-strong); }
-.sticker-teal { background: var(--forest); }
+.sticker-coral { background: var(--accent-button); }
+.sticker-teal { background: var(--forest); color: var(--on-forest); }
 .sticker-amber { background: var(--amber); color: #5b3a00; }
-.sticker-pink { background: var(--pink-strong); }
+.sticker-pink { background: var(--pink-button); }
 
 .hero-stickers {
   display: flex;
@@ -847,7 +859,7 @@ code {
   flex: none; border: 3px solid #fff; box-shadow: 0 4px 14px -6px rgba(51,48,42,.35);
 }
 .alert-photo-placeholder {
-  display: grid; place-items: center; background: #fff3df; color: var(--accent);
+  display: grid; place-items: center; background: var(--forest-soft); color: var(--accent-strong);
 }
 .alert-card-title h2 { margin: 0.35rem 0 0; line-height: 1.15; }
 .alert-card-title h2 a { color: inherit; text-decoration: none; }
@@ -923,7 +935,7 @@ code {
 .reminder-main { display: flex; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
 .reminder-due { font-weight: 800; }
 .reminder-due-overdue { color: var(--accent-strong); }
-.reminder-due-today, .reminder-due-week { color: #b97a00; }
+.reminder-due-today, .reminder-due-week { color: var(--amber-strong); }
 .reminder-due-upcoming { color: var(--forest, #0f5e5c); }
 .reminder-due-done { color: var(--muted, #7a7263); }
 .reminder-meta { margin: 0.25rem 0; font-weight: 700; color: var(--muted, #7a7263); }
@@ -941,7 +953,7 @@ code {
 }
 .reminder-group-heading { margin-top: 1.6rem; }
 .reminder-group-overdue { color: var(--accent-strong); }
-.reminder-group-today, .reminder-group-week { color: #b97a00; }
+.reminder-group-today, .reminder-group-week { color: var(--amber-strong); }
 .reminder-group-later { color: var(--forest, #0f5e5c); }
 
 /* --- Responsive pass (mobile audit Dec 17, 2026) ------------------------ */
@@ -1026,10 +1038,11 @@ code {
   --danger: #b3261e;
   --danger-dark: #8c1d18;
   --danger-soft: #fdecea;
+  --danger-border: #f3c6c0;
 }
 
 .danger-zone {
-  border-color: #f3c6c0;
+  border-color: var(--danger-border, #f3c6c0);
   background: linear-gradient(0deg, var(--danger-soft), var(--danger-soft)), var(--surface);
 }
 
@@ -1124,8 +1137,8 @@ code {
 
 .notify-card {
   position: relative;
-  border-color: #f3d9b8;
-  background: linear-gradient(180deg, #fffdf8, var(--surface));
+  border-color: var(--border);
+  background: var(--surface);
 }
 
 .notify-card h2 {
@@ -1211,7 +1224,7 @@ code {
   gap: 0.7rem;
   width: min(560px, calc(100vw - 2rem));
   padding: 0.8rem 1rem;
-  border: 1px solid #f3d9b8;
+  border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--surface);
   box-shadow: 0 16px 40px -16px rgba(51, 48, 42, 0.45);
@@ -1445,7 +1458,7 @@ main > h1 { margin-bottom: 0.75rem; }
   margin-bottom: 1rem;
 }
 .legal-card { padding: 1.25rem; }
-.danger-zone { background: var(--danger-soft); border-color: #f3c6c0; }
+.danger-zone { background: var(--danger-soft); border-color: var(--danger-border, #f3c6c0); }
 .notice-banner { background: var(--forest-soft); border-color: var(--forest); }
 
 @media (max-width: 720px) {
@@ -1482,7 +1495,7 @@ main > h1 { margin-bottom: 0.75rem; }
   padding: 0.7rem 1.2rem;
   border-radius: 999px;
   background: var(--forest);
-  color: #fff;
+  color: var(--on-forest);
   font-weight: 700;
   text-decoration: none;
 }
@@ -1584,6 +1597,14 @@ input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
     --accent-strong: #e0653a;
     --accent-strong-dark: #c2410c;
     --pink-strong: #e85d8f;
+    --accent-button: #c2410c;
+    --pink-button: #c22e60;
+    --on-forest: #0b2e2b;
+    --amber-strong: #ffb340;
+    --danger: #f28b82;
+    --danger-dark: #f2b8b5;
+    --danger-soft: #3a1d1a;
+    --danger-border: #6e3530;
     --shadow: none;
     color-scheme: dark;
   }
@@ -1602,12 +1623,14 @@ input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
   input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   .follow-button-following, .reminder-card, .install-banner { background: var(--surface); }
   .comment { background: var(--surface); }
-  .sticker-teal { color: #0b2e2b; }
   .sticker-badge { border-color: var(--bg); }
   .card, .auth-card, .legal-card, .notify-card { background: transparent; }
   .alert-photo-placeholder, .pet-avatar-placeholder { background: var(--forest-soft); }
   a { color: var(--forest); }
   .primary, .button-link { color: #fff; }
+  .button-danger { background: #b3261e; border-color: #b3261e; color: #fff; }
+  .button-danger:hover:not(:disabled) { background: #8c1d18; border-color: #8c1d18; }
+  .button-danger-ghost:hover { background: #b3261e; color: #fff; }
 }
 
 /* Reduced motion */
@@ -1640,7 +1663,7 @@ input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
 .photo-picker-plus {
   position: absolute; right: -10px; bottom: -8px; display: inline-flex;
   align-items: center; justify-content: center; width: 24px; height: 24px;
-  border-radius: 999px; background: var(--accent-strong); color: #fff;
+  border-radius: 999px; background: var(--accent-button); color: #fff;
   border: 2px solid var(--bg);
 }
 .photo-picker-text { font-weight: 700; }
@@ -1693,7 +1716,7 @@ input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
   border: 2px solid var(--forest); background: transparent; color: var(--forest-dark);
   font: inherit; font-weight: 700;
 }
-.crop-aspect[aria-pressed="true"] { background: var(--forest); color: #fff; }
+.crop-aspect[aria-pressed="true"] { background: var(--forest); color: var(--on-forest); }
 .crop-zoom { display: grid; gap: .35rem; font-weight: 600; min-width: 0; }
 .crop-zoom input[type="range"] { width: 100%; max-width: 100%; min-height: 44px; accent-color: var(--accent-strong); }
 .crop-actions { display: flex; gap: .7rem; justify-content: space-between; flex-wrap: wrap; }
@@ -1726,7 +1749,7 @@ input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
 .report-missing summary { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; }
 .comment-send {
   flex: none; align-self: center;
-  background: var(--accent-strong); color: #fff;
+  background: var(--accent-button); color: #fff;
   box-shadow: 0 4px 12px -6px rgba(0,0,0,.45);
   transition: opacity .15s ease, transform .15s ease;
 }
